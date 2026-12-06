@@ -36,6 +36,8 @@
     transition: all 0.3s ease;
     position: relative;
     overflow: hidden;
+    // clip, not hidden: a scroll box would keep the buttons above the fields from sticking
+    overflow: clip;
 
     // Subtle gradient overlay
     &::before {
@@ -49,9 +51,9 @@
         z-index: 1;
     }
 
+    // the form does not lift on hover: it moved the buttons stuck at the top of the screen
     &:hover {
         box-shadow: var(--card-shadow-hover);
-        transform: translateY(-2px);
     }
 
     // Typography
@@ -123,6 +125,8 @@
     input[type="tel"],
     input[type="number"],
     input[type="date"],
+    input[type="time"],
+    input[type="datetime-local"],
     input[type="password"],
     input[type="google_map"],
     textarea,
@@ -168,7 +172,7 @@
 
     // Post Title Field
     .fus-post-title {
-        input[type="fus_post_title"] {
+        input.fus_post_title {
             font-size: 1.375rem;
             font-weight: 600;
             padding: 1.25rem;
@@ -421,7 +425,9 @@
 
         // Date Field
         &.date-field {
-            input[type="date"] {
+            input[type="date"],
+            input[type="time"],
+            input[type="datetime-local"] {
                 position: relative;
                 font-weight: 500;
 
@@ -566,14 +572,20 @@
 
         .sub-header {
             display: flex;
+            flex-wrap: wrap;
             gap: 1.5rem;
             align-items: center;
             width: 100%;
 
-            button {
+            .editor-button {
+                white-space: nowrap;
+                // buttons and links (Add New, Preview) get the same font and height
+                box-sizing: border-box;
+                font-family: inherit;
+                line-height: 1.25;
                 background: linear-gradient(135deg, var(--form-button-bg) 0%, #8b5cf6 100%);
                 color: var(--form-button-text);
-                border: none;
+                border: 2px solid transparent;
                 padding: 1rem 2.5rem;
                 border-radius: var(--form-radius);
                 font-weight: 700;
@@ -598,7 +610,9 @@
                     }
                 }
 
-                &.view-page {
+                // Add New and Preview are outlined
+                &.view-page,
+                &.fus-add-new {
                     background: transparent;
                     color: var(--form-border-focus);
                     border: 2px solid var(--form-border-focus);
@@ -612,6 +626,16 @@
                 }
             }
         }
+    }
+
+    // Buttons above the fields: the line and the space are below them
+    .fus-form-block-header.fus-form-buttons-top {
+        margin-top: 0;
+        margin-bottom: 2rem;
+        padding-top: 0;
+        padding-bottom: 2rem;
+        border-top: 0;
+        border-bottom: 2px solid var(--section-border);
     }
 
     // Messages
@@ -674,7 +698,7 @@
             align-items: stretch;
             gap: 1rem;
 
-            button {
+            .editor-button {
                 width: 100%;
                 text-align: center;
                 padding: 1rem 1.5rem;
@@ -696,6 +720,8 @@
         input[type="tel"],
         input[type="number"],
         input[type="date"],
+        input[type="time"],
+        input[type="datetime-local"],
         input[type="password"],
         textarea,
         select {

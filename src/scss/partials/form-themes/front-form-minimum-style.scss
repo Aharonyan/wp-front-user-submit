@@ -3,3 +3,14 @@
         margin: 10px 0px;
     }
 }
+
+// Add New and Preview are links: give them the look of the browser buttons next to them
+.bfe-editor.no_style .fus-form-block-header a.editor-button {
+    padding: 1px 6px;
+    color: #000000;
+    font-size: 13.333px;
+    line-height: normal;
+    background-color: #efefef;
+    border: 1px solid #767676;
+    border-radius: 3px;
+}

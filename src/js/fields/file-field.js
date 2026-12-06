@@ -79,6 +79,13 @@ export default (
             // Create a FilePond instance
             var pond = FilePond.create(fileInput, args);
 
+            // FilePond puts its own input in place of ours: the field label goes to it
+            var fieldLabel = fileElem.querySelector(':scope > label[for]');
+            var browseInput = pond.element ? pond.element.querySelector('input.filepond--browser') : null;
+            if (fieldLabel && browseInput && browseInput.id) {
+                fieldLabel.htmlFor = browseInput.id;
+            }
+
             pond.on('processfile', (error, file) => {
                 if (error) {
                     console.log('Some issue');

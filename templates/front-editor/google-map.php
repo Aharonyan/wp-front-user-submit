@@ -16,8 +16,10 @@
         $country_code = $field['country_code'];
     }
 
+    $field_id = fus_field_html_id($attributes, $field['name']);
+
     if (isset($field['label'])) {
-        printf('<label for="%s">%s %s</label>', esc_attr($field['name']), esc_html($field['label']), $required);
+        printf('<label for="%s">%s %s</label>', esc_attr($field_id), esc_html($field['label']), $required);
     }
 
     $custom_keys = get_post_custom_keys($post_id);
@@ -29,16 +31,15 @@
     }
     
     printf(
-        '<input class="google-map" type="hidden" required="%s" name="google_map[%s]"  value="%s">',
-        $field['required'],
+        '<input class="google-map" type="hidden" name="google_map[%s]" value="%s">',
         esc_attr($field['name']),
         esc_attr((string) $value)
     );
 
     printf(
-        '<input type="%s" required="%s" name="google_map_input[%s]" class="%s" placeholder="%s" data-country-code="%s">',
-        $field['type'],
-        $field['required'],
+        '<input type="text" id="%s"%s name="google_map_input[%s]" class="%s" placeholder="%s" data-country-code="%s" autocomplete="off">',
+        esc_attr($field_id),
+        !empty($field['required']) ? ' required' : '',
         esc_attr($field['name']),
         isset($field['className']) ? esc_attr($field['className'] . ' autocomplete') : ' autocomplete',
         esc_attr($placeholder),

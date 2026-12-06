@@ -2,6 +2,7 @@
  * Adapters to read and write content of every supported form field type
  */
 import { markdownToEditorJsBlocks, editorJsBlocksToMarkdown } from './ai-markdown';
+import { saveEditor } from './editorjs-emoji';
 
 const dispatchInput = (element) => {
     element.dispatchEvent(new Event('input', { bubbles: true }));
@@ -112,7 +113,7 @@ const editorJsAdapter = (wrapper) => {
     const getEditor = () => window.fe_editorjs_editors?.[id];
     const getToolsSettings = () => window.editor_data?.editor_js?.[id]?.settings || {};
     const syncHiddenInput = async (editor) => {
-        const data = await editor.save();
+        const data = await saveEditor(editor, container);
         const input = document.getElementById(`${id}-textarea`);
         if (input) {
             input.value = JSON.stringify(data);
@@ -131,7 +132,7 @@ const editorJsAdapter = (wrapper) => {
                 return '';
             }
             await editor.isReady;
-            const data = await editor.save();
+            const data = await saveEditor(editor, container);
             return editorJsBlocksToMarkdown(data.blocks || []);
         },
         setValue: async (markdown, append) => {
@@ -148,7 +149,10 @@ const editorJsAdapter = (wrapper) => {
             if (append) {
                 blocks.forEach((block) => editor.blocks.insert(block.type, block.data));
             } else {
-                await editor.render({ blocks });
+                // "WordPress block" cards (images, embeds, shortcodes) are not text, keep them
+                const current = await saveEditor(editor, container);
+                const kept = (current.blocks || []).filter((block) => block.type === 'wpBlock');
+                await editor.render({ blocks: [...blocks, ...kept] });
             }
             await syncHiddenInput(editor);
         }

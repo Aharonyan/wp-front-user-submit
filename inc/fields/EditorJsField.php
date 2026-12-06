@@ -34,6 +34,9 @@ class EditorJsField
          */
         add_action('bfe_ajax_after_front_editor_post_update_or_creation', [__CLASS__, 'add_or_update_editor_content_front'], 10, 4);
 
+        // Check "WordPress block" cards before anything of the post is saved
+        add_action('bfe_ajax_before_post_update_or_creation', [__CLASS__, 'check_kept_blocks_before_save'], 10, 2);
+
         // Add editor js blocks
         add_filter('bfe_front_editor_localize_data', [__CLASS__, 'add_editor_js_data'], 10, 3);
 
@@ -43,6 +46,77 @@ class EditorJsField
         add_action('bfe_editor_on_front_field_adding', [__CLASS__, 'add_field_to_front_form'], 10, 3);
     }
 
+
+    /**
+     * Post content before the front form saved it: post ID => raw content
+     *
+     * @var array
+     */
+    private static $content_before_save = [];
+
+    /**
+     * Refuse the save when a "WordPress block" card cannot be saved as it is
+     *
+     * Runs before the post is updated, so a refused save changes nothing:
+     * - a card the form did not show for this post content (forged, or the post
+     *   was changed since the form opened);
+     * - a card WordPress' HTML filter would cut for this user (iframe, style).
+     *
+     * @param int|string $post_id post ID or 'new'.
+     * @param int|string $form_id
+     * @return void
+     */
+    public static function check_kept_blocks_before_save($post_id, $form_id)
+    {
+        $post_id = 'new' === $post_id ? 0 : (int) $post_id;
+        $content = $post_id ? (string) get_post_field('post_content', $post_id, 'raw') : '';
+
+        if ($post_id) {
+            self::$content_before_save[$post_id] = $content;
+        }
+
+        if (empty($_POST['editor_js']) || !is_array($_POST['editor_js'])) {
+            return;
+        }
+
+        foreach ($_POST['editor_js'] as $name => $value) {
+            $settings = Form::get_submitted_field($form_id, (string) $name, self::$field_type);
+
+            if (!$settings || !is_scalar($value)) {
+                continue;
+            }
+
+            $data = json_decode(wp_unslash((string) $value), true);
+            $blocks = is_array($data) && isset($data['blocks']) && is_array($data['blocks']) ? $data['blocks'] : [];
+            $has_cards = (bool) array_filter(array_map([EditorJsBlocks::class, 'kept_block_html'], $blocks));
+
+            if (!$has_cards) {
+                continue;
+            }
+
+            $checked = self::get_field_save_to($settings) === 'post_content'
+                ? EditorJsBlocks::verify_cards($blocks, $post_id, $content)
+                : null;
+
+            if ($checked === null) {
+                wp_send_json_error([
+                    'field' => $name,
+                    'message' => __('The post was changed after you opened it. Reload the page and make your changes again.', 'front-editor'),
+                ]);
+            }
+
+            if (!current_user_can('unfiltered_html')) {
+                foreach ($checked as $block) {
+                    if (EditorJsBlocks::loses_tags_in_kses(EditorJsBlocks::kept_block_html($block))) {
+                        wp_send_json_error([
+                            'field' => $name,
+                            'message' => __('This post has a WordPress block you may not save (for example an embed or a style). Delete that block here, or ask an editor to change the post in WordPress.', 'front-editor'),
+                        ]);
+                    }
+                }
+            }
+        }
+    }
 
     /**
      * Add or update editor content
@@ -66,6 +140,21 @@ class EditorJsField
 
             $editor_data  = self::sanitize_editor_data(json_decode(wp_unslash((string) $content), true));
             $content_html = '';
+            $save_to = self::get_field_save_to($settings);
+
+            // "WordPress block" cards keep markup of the post. They were checked before
+            // the save (check_kept_blocks_before_save); never write one that is not valid.
+            if (isset($editor_data['blocks'])) {
+                $content_before = self::$content_before_save[(int) $post_id] ?? '';
+                $checked = $save_to === 'post_content'
+                    ? EditorJsBlocks::verify_cards($editor_data['blocks'], (int) $post_id, $content_before)
+                    : null;
+                $editor_data['blocks'] = $checked !== null
+                    ? $checked
+                    : array_values(array_filter($editor_data['blocks'], function ($block) {
+                        return EditorJsBlocks::kept_block_html($block) === '';
+                    }));
+            }
 
             if (empty($editor_data['blocks']) && !empty($settings['required'])) {
                 $message = __('Please add content to EditorJS', 'front-editor');
@@ -77,8 +166,10 @@ class EditorJsField
 
             if (!empty($editor_data['blocks'])) {
                 foreach ($editor_data['blocks'] as $data) {
+                    $kept_html = EditorJsBlocks::kept_block_html($data);
 
-                    $single_html = self::data_to_html($data['type'], $data);
+                    // checked above, saved exactly as it was in the post
+                    $single_html = $kept_html !== '' ? $kept_html . "\n" : self::data_to_html($data['type'], $data);
 
                     $content_html .= $single_html;
                 }
@@ -88,17 +179,18 @@ class EditorJsField
                 'ID' => $post_id,
             ];
 
-            if (isset($settings['save_to']) && !empty($settings['save_to'])) {
-                if ($settings['save_to'] === 'post_content') {
-                    $post_data['post_content'] = $content_html;
-                    wp_update_post(wp_slash($post_data));
-                } elseif ($settings['save_to'] === 'post_excerpt') {
-                    $post_data['post_excerpt'] = sanitize_text_field($content_html);
-                    wp_update_post(wp_slash($post_data));
-                }
-            } elseif (!empty($settings['post_content'])) {
+            if ($save_to === 'post_content') {
                 $post_data['post_content'] = $content_html;
                 wp_update_post(wp_slash($post_data));
+
+                // The JSON and the post content are in sync now. The hash lets the
+                // next edit notice changes made in wp-admin (Gutenberg saves through REST).
+                update_post_meta($post_id, 'bfe_post_content_hash', md5((string) get_post_field('post_content', $post_id, 'raw')));
+                delete_post_meta($post_id, 'fe_post_updated_from_admin');
+            } elseif ($save_to === 'post_excerpt') {
+                $post_data['post_excerpt'] = sanitize_text_field($content_html);
+                wp_update_post(wp_slash($post_data));
+                update_post_meta($post_id, 'bfe_post_excerpt_hash', md5((string) get_post_field('post_excerpt', $post_id, 'raw')));
             }
 
             /**
@@ -151,8 +243,15 @@ class EditorJsField
             $block['id'] = preg_replace('/[^A-Za-z0-9_-]/', '', (string) $block['id']);
         }
 
-        // code block keeps its text as typed, it is shown as text (htmlentities) and never as HTML
-        $plain_keys = $block['type'] === 'code' ? ['code'] : [];
+        // code block keeps its text as typed, it is shown as text (htmlentities) and never as HTML.
+        // A kept WordPress block holds the post's own markup: the editor shows it as text,
+        // and it is saved only when it matches markup of the post (EditorJsBlocks).
+        $plain_keys = [];
+        if ($block['type'] === 'code') {
+            $plain_keys = ['code'];
+        } elseif ($block['type'] === EditorJsBlocks::TYPE) {
+            $plain_keys = ['html'];
+        }
         $block['data'] = self::kses_deep($block['data'] ?? [], $plain_keys);
 
         if (isset($block['tunes'])) {
@@ -442,35 +541,85 @@ class EditorJsField
                 $default_content = apply_filters('fus_editor_js_default_content', []);
                 $data['editor_js'][$field_name]['content'] = is_array($default_content) ? $default_content : [];
                 continue;
-            } else {
-                // Retrieve and handle existing post meta data
-                $editor_js_data = get_post_meta($post_id, $field_name, true);
-                if ($editor_js_data) {
-                    // stored data reaches the editor as HTML, clean it (also data saved by older versions)
-                    $data['editor_js'][$field_name]['content'] = self::sanitize_editor_data($editor_js_data);
+            }
+
+            $save_to = self::get_field_save_to($field);
+            $editor_js_data = get_post_meta($post_id, $field_name, true);
+
+            $post_content = (string) get_post_field('post_content', $post_id, 'raw');
+
+            if ($editor_js_data && !self::content_changed_outside_front($post_id, $save_to)) {
+                // stored data reaches the editor as HTML, clean it (also data saved by older versions)
+                $content = self::sanitize_editor_data($editor_js_data);
+                $data['editor_js'][$field_name]['content'] = ($save_to === 'post_content' && is_array($content))
+                    ? EditorJsBlocks::sign_cards($content, (int) $post_id, $post_content)
+                    : $content;
+                continue;
+            }
+
+            // A post created outside the plugin (or changed in wp-admin) has no current
+            // EditorJS data. Paragraphs, headings and lists become EditorJS blocks; the
+            // rest is kept as "WordPress block" cards and saved back unchanged.
+            // The raw content is used: the rendered one has shortcodes already run.
+            if ($save_to === 'post_content' && trim($post_content) !== '') {
+                $content = self::sanitize_editor_data(EditorJsBlocks::to_editor_data($post_content, $field));
+                $data['editor_js'][$field_name]['content'] = EditorJsBlocks::sign_cards($content, (int) $post_id, $post_content);
+            } elseif ($save_to === 'post_excerpt') {
+                $excerpt = get_the_excerpt($post_id);
+                if ($excerpt) {
+                    $data['editor_js'][$field_name]['content'] = $excerpt;
                 }
             }
-            // else {
-            //     $data['editor_js'][$field_name]['content'] = [];
-            //     $post_content_html = Editor::get_post_content($post_id);
-            //     // Check if post was updated from admin
-            //     $is_post_updated_from_admin = get_post_meta($post_id, 'fe_post_updated_from_admin', true);
-
-            //     // we need this login in case user updated content from admin and we need to get fresh html from backend
-            //     if ((isset($field['save_to']) && !empty($field['save_to'])) && $is_post_updated_from_admin) {
-            //         if ($field['save_to'] === 'post_content') {
-            //             $data['editor_js'][$field_name]['content'] = $post_content_html;
-            //         } elseif ($field['save_to'] === 'post_excerpt') {
-            //             $data['editor_js'][$field_name]['content'] = get_the_excerpt($post_id);
-            //         }
-            //     } // to support old version
-            //     elseif ((isset($field['post_content']) && !empty($field['post_content'])) && $is_post_updated_from_admin) {
-            //         $data['editor_js'][$field_name]['content'] = $post_content_html;
-            //     }
-            // }
         }
 
         return $data;
+    }
+
+    /**
+     * Where the field saves its content
+     *
+     * @param array $field
+     * @return string post_content, post_excerpt or post_meta
+     */
+    public static function get_field_save_to($field)
+    {
+        if (!empty($field['save_to'])) {
+            return $field['save_to'];
+        }
+
+        return !empty($field['post_content']) ? 'post_content' : 'post_meta';
+    }
+
+    /**
+     * Was the editor content changed outside the front form?
+     *
+     * @param int    $post_id
+     * @param string $save_to
+     * @return bool
+     */
+    public static function content_changed_outside_front($post_id, $save_to)
+    {
+        if ($save_to === 'post_content') {
+            if (get_post_meta($post_id, 'fe_post_updated_from_admin', true)) {
+                return true;
+            }
+
+            $stored_hash = (string) get_post_meta($post_id, 'bfe_post_content_hash', true);
+
+            if ($stored_hash) {
+                return !hash_equals($stored_hash, md5((string) get_post_field('post_content', $post_id, 'raw')));
+            }
+        }
+
+        if ($save_to === 'post_excerpt') {
+            $stored_hash = (string) get_post_meta($post_id, 'bfe_post_excerpt_hash', true);
+
+            if ($stored_hash) {
+                return !hash_equals($stored_hash, md5((string) get_post_field('post_excerpt', $post_id, 'raw')));
+            }
+        }
+
+        return false;
     }
 
 
@@ -644,6 +793,12 @@ class EditorJsField
 
         $data['translations']['editor_field_placeholder'] = __('Start writing or enter Tab to choose a block', 'front-editor');
 
+        // "WordPress block" cards: blocks the front editor cannot change (EditorJsBlocks)
+        $data['translations']['wp_block'] = [
+            'title' => __('WordPress block', 'front-editor'),
+            'note' => __('Kept as it is. You can move or delete it; change its content in WordPress.', 'front-editor'),
+        ];
+
 
         return $data;
     }
@@ -664,54 +819,48 @@ class EditorJsField
         }
         $data = $data['data'];
         switch ($type) {
-            case 'header';
-                $class = '';
-                if ($tunes) {
-                    // has-text-align-center
-                    if (isset($tunes['AlignmentTool'])) {
-                        $alignment = $tunes['AlignmentTool']['alignment'] ?? ($tunes['AlignmentTool']['prop']['alignment'] ?? '');
-                        $class = sprintf('class="has-text-align-%s"', sanitize_html_class((string) $alignment));
-                    }
+            case 'header':
+                $alignment = self::tune_alignment($tunes);
+                $level = min(6, max(1, (int) ($data['level'] ?? 2)));
+                $attrs = ['level' => $level];
+                $classes = ['wp-block-heading'];
+                if ($alignment) {
+                    $attrs['textAlign'] = $alignment;
+                    $classes[] = 'has-text-align-' . $alignment;
                 }
-                $guten_type = 'heading';
-                $data['level'] = min(6, max(1, (int) ($data['level'] ?? 2)));
-                $html       = sprintf(
-                    '<!-- wp:%s {"level" =>%s} --><h%s %s>%s</h%s><!-- /wp:%s -->',
-                    $guten_type,
-                    $data['level'],
-                    $data['level'],
-                    $class,
+                // the block comment and classes WordPress writes, so Gutenberg reads the heading
+                $html = sprintf(
+                    '<!-- wp:heading %s --><h%d class="%s">%s</h%d><!-- /wp:heading -->',
+                    wp_json_encode($attrs),
+                    $level,
+                    esc_attr(implode(' ', $classes)),
                     $data['text'] ?? '',
-                    $data['level'],
-                    $guten_type
+                    $level
                 );
                 break;
 
-            case 'paragraph';
-                $class = '';
-                if ($tunes) {
-                    // has-text-align-center
-                    if (isset($tunes['AlignmentTool'])) {
-                        $alignment = $tunes['AlignmentTool']['alignment'] ?? ($tunes['AlignmentTool']['prop']['alignment'] ?? '');
-                        $class = sprintf('class="has-text-align-%s"', sanitize_html_class((string) $alignment));
-                    }
-                }
-                if (empty($data['text'])) {
-                    $data['text'] = '\r\n';
-                }
-                $html = sprintf('<!-- wp:paragraph --><p %s>%s</p><!-- /wp:paragraph -->', $class, $data['text']);
+            case 'paragraph':
+                $alignment = self::tune_alignment($tunes);
+                $html = sprintf(
+                    '<!-- wp:paragraph%s --><p%s>%s</p><!-- /wp:paragraph -->',
+                    $alignment ? ' ' . wp_json_encode(['align' => $alignment]) : '',
+                    $alignment ? sprintf(' class="has-text-align-%s"', esc_attr($alignment)) : '',
+                    $data['text'] ?? ''
+                );
                 break;
 
-            case 'list';
-                $html = '<!-- wp:list --><ul>';
+            case 'list':
+                $ordered = ($data['style'] ?? '') === 'ordered';
+                $tag = $ordered ? 'ol' : 'ul';
+                $html = sprintf('<!-- wp:list%s --><%s>', $ordered ? ' {"ordered":true}' : '', $tag);
                 foreach ((array) ($data['items'] ?? []) as $item) {
                     // List 2.x stores items as objects with content
                     $html .= sprintf('<li>%s</li>', is_array($item) ? ($item['content'] ?? '') : $item);
                 }
-                $html .= '</ul><!-- /wp:list -->';
+                $html .= sprintf('</%s><!-- /wp:list -->', $tag);
                 break;
 
-            case 'code';
+            case 'code':
                 $editor_data = htmlentities((string) ($data['code'] ?? ''));
 
                 $html = sprintf('<!-- wp:code --><pre class="bfe-code wp-block-code"><code>%s</code></pre><!-- /wp:code -->', $editor_data);
@@ -807,6 +956,26 @@ class EditorJsField
         $html = apply_filters('bfe_editor_data_to_html_filter', self::esc_brackets($html), $type, $data);
 
         return $html;
+    }
+
+    /**
+     * Alignment of a text block from the AlignmentTool tune
+     *
+     * Left is the default of the tune, it is written without a class.
+     *
+     * @param mixed $tunes
+     * @return string center, right or ''
+     */
+    private static function tune_alignment($tunes)
+    {
+        if (!is_array($tunes) || !isset($tunes['AlignmentTool']) || !is_array($tunes['AlignmentTool'])) {
+            return '';
+        }
+
+        $tool = $tunes['AlignmentTool'];
+        $alignment = $tool['alignment'] ?? ($tool['prop']['alignment'] ?? '');
+
+        return in_array($alignment, ['center', 'right'], true) ? $alignment : '';
     }
 
     /**

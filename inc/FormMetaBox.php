@@ -103,12 +103,23 @@ class FormMetaBox
             $post_data['Author IP'] = $user_ip_address;
         }
 
+        $edit_link = Editor::get_form_edit_link($post_id, $form_id);
+
         $style = "border: 2px solid #ffcc00;background:#ffcc000f;border-radius:5px;padding:20px;text-align-center";
-        printf(
-            __('<div style="%s">We recommend using the front form for post editing. <a href="%s">Edit -></a></div>', 'front-editor'),
-            esc_attr($style),
-            esc_url((string) Editor::get_post_edit_link($post_id))
-        );
+
+        if ($edit_link) {
+            printf(
+                __('<div style="%s">We recommend using the front form for post editing. <a href="%s">Edit -></a></div>', 'front-editor'),
+                esc_attr($style),
+                esc_url($edit_link)
+            );
+        } else {
+            printf(
+                '<div style="%s">%s</div>',
+                esc_attr($style),
+                esc_html__('This post can no longer be edited with its form.', 'front-editor')
+            );
+        }
 
         if (!empty($form_fields)) {
             foreach ($form_fields as $field) {

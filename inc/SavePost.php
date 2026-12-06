@@ -29,6 +29,13 @@ class SavePost {
     public static $saving_post_id = 0;
 
     /**
+     * Post content before an update, used to notice real content changes
+     *
+     * @var array
+     */
+    private static $content_before_save = [];
+
+    /**
      * Init function
      *
      * @return void
@@ -42,6 +49,16 @@ class SavePost {
             [__CLASS__, 'gutenberg_save_post'],
             10,
             3
+        );
+        /**
+         * Keep the content before the update so a title-only save is not
+         * mistaken for a content change
+         */
+        add_action(
+            'pre_post_update',
+            [__CLASS__, 'remember_post_content_before_save'],
+            10,
+            1
         );
         /**
          * Updating attachment parent
@@ -388,7 +405,7 @@ class SavePost {
                 'wp_insert_post_data',
                 [__CLASS__, 'escape_shortcodes_in_post_data'],
                 10,
-                1
+                2
             );
         }
         do_action(
@@ -409,6 +426,11 @@ class SavePost {
                     'message' => __( 'The post you trying to edit is not exist, please create a new one', 'front-editor' ),
                 ] );
             }
+            if ( !Editor::form_matches_post_type( $form_id, $post_id ) ) {
+                wp_send_json_error( [
+                    'message' => __( 'This form is for another post type and cannot edit this post.', 'front-editor' ),
+                ] );
+            }
         }
         $post_data = [];
         // this fields is required not to be empty
@@ -417,6 +439,19 @@ class SavePost {
         // If user clicked on save draft
         if ( isset( $_POST['save_to_draft'] ) && $_POST['save_to_draft'] === 'true' ) {
             $post_data['post_status'] = 'draft';
+        } elseif ( !$is_new_post && !get_post_meta( (int) $post_id, 'BFE_the_post_edited_by', true ) ) {
+            // A post created outside the plugin keeps its status: the fallback form's status
+            // setting must not publish a draft without review or unpublish a post. Users who
+            // may publish it can still publish it with the form.
+            $post_type_object = get_post_type_object( (string) get_post_type( (int) $post_id ) );
+            $can_publish = $post_type_object && current_user_can( $post_type_object->cap->publish_posts );
+            if ( !$can_publish || $post_data['post_status'] !== 'publish' ) {
+                $post_data['post_status'] = get_post_status( (int) $post_id );
+            }
+        }
+        // and keeps its comment setting
+        if ( !$is_new_post && !get_post_meta( (int) $post_id, 'BFE_the_post_edited_by', true ) ) {
+            unset($post_data['comment_status']);
         }
         /**
          * Before post creation or update
@@ -484,11 +519,7 @@ class SavePost {
         }
         $update_message = ( isset( $form_settings['update_message'] ) ? $form_settings['update_message'] : __( 'Post updated', 'front-editor' ) );
         $post_added_message = ( isset( $form_settings['post_added_message'] ) ? $form_settings['post_added_message'] : __( 'New post created', 'front-editor' ) );
-        // form the post was created with: its edit settings (time lock) keep applying, so authors
-        // cannot switch it by editing through another form; editors may move a post to another form
-        if ( $is_new_post || !get_post_meta( $post_id, 'BFE_the_post_edited_by', true ) || current_user_can( 'edit_others_posts' ) ) {
-            update_post_meta( $post_id, 'BFE_the_post_edited_by', (int) $form_id );
-        }
+        self::assign_form_to_post( $post_id, $form_id, $is_new_post );
         if ( $page_id ) {
             update_post_meta( $post_id, 'fus_post_created_from_page', $page_id );
         }
@@ -503,9 +534,31 @@ class SavePost {
         wp_send_json_success( [
             'url'         => get_the_permalink( $post_id ),
             'post_id'     => $post_id,
+            'post_status' => get_post_status( $post_id ),
             'message'     => ( $is_new_post ? $post_added_message : $update_message ),
             'redirect_to' => ( $is_new_post ? apply_filters( 'bfe_ajax_after_successfully_post_redirect', $post_id, $form_id ) : apply_filters( 'bfe_ajax_after_successfully_post_edited', $post_id, $form_id ) ),
         ] );
+    }
+
+    /**
+     * Remember the form a post belongs to
+     *
+     * Form settings of that form (the edit time lock) keep applying, so authors
+     * cannot switch them by editing through another form. Editors may move a
+     * post to another form. A post created outside the plugin (wp-admin, import,
+     * another plugin) stays a foreign post: the global fallback form keeps
+     * applying instead of being attached to it on the first front-end edit.
+     *
+     * @param int  $post_id
+     * @param int  $form_id
+     * @param bool $is_new_post
+     * @return void
+     */
+    public static function assign_form_to_post( $post_id, $form_id, $is_new_post ) {
+        if ( !$is_new_post && !current_user_can( 'edit_others_posts' ) ) {
+            return;
+        }
+        update_post_meta( $post_id, 'BFE_the_post_edited_by', (int) $form_id );
     }
 
     /**
@@ -517,6 +570,10 @@ class SavePost {
      * @return void
      */
     public static function update_post( $post_id = 0, $post_data = [] ) {
+        // The form may be for another post type (or a filter may add one). An update
+        // must never change the type of an existing post: its content and fields
+        // belong to that type.
+        unset($post_data['post_type']);
         $post_id = wp_update_post( $post_data );
         if ( is_wp_error( $post_id ) ) {
             wp_send_json_error( $post_id->get_error_message() );
@@ -670,13 +727,74 @@ class SavePost {
      */
     public static function gutenberg_save_post( $post_ID, $post, $update ) {
         // Bail if we're doing an auto save
-        if ( defined( 'DOING_AUTOSAVE' ) && DOING_AUTOSAVE ) {
+        if ( !$update || defined( 'DOING_AUTOSAVE' ) && DOING_AUTOSAVE ) {
             return;
         }
-        if ( empty( $_POST['action'] ) ) {
+        if ( wp_is_post_revision( $post_ID ) || wp_is_post_autosave( $post_ID ) ) {
             return;
         }
-        if ( $_POST['action'] === 'bfe_update_post' ) {
+        if ( !$post instanceof \WP_Post || $post->post_type === 'fe_post_form' ) {
+            return;
+        }
+        // Gutenberg saves through the REST API, where $_POST['action'] is absent.
+        $is_wp_rest = defined( 'REST_REQUEST' ) && REST_REQUEST && isset( $GLOBALS['wp']->query_vars['rest_route'] ) && strpos( ltrim( (string) $GLOBALS['wp']->query_vars['rest_route'], '/' ), 'wp/v2/' ) === 0;
+        if ( !$is_wp_rest ) {
+            if ( empty( $_POST['action'] ) ) {
+                return;
+            }
+            if ( $_POST['action'] === 'bfe_update_post' ) {
+                return;
+            }
+            // These actions do not change the content. Marking them would make
+            // EditorJS reload the post as HTML and lose its blocks.
+            if ( in_array( $_POST['action'], [
+                'inline-save',
+                'trash',
+                'untrash',
+                'delete',
+                'bulk-edit'
+            ], true ) ) {
+                return;
+            }
+        }
+        self::mark_post_content_changed_from_admin( $post_ID, $post );
+    }
+
+    /**
+     * Store the post content before WordPress updates the post
+     *
+     * @param int $post_ID
+     * @return void
+     */
+    public static function remember_post_content_before_save( $post_ID ) {
+        self::$content_before_save[(int) $post_ID] = (string) get_post_field( 'post_content', $post_ID, 'raw' );
+    }
+
+    /**
+     * Remember that the post content was changed outside the front form
+     *
+     * EditorJS reloads the content as HTML when this flag is set. The content
+     * before the update and the saved hash keep title-only saves from
+     * triggering that.
+     *
+     * @param int      $post_ID
+     * @param \WP_Post $post
+     * @return void
+     */
+    private static function mark_post_content_changed_from_admin( $post_ID, $post ) {
+        $post_ID = (int) $post_ID;
+        $content = (string) $post->post_content;
+        $content_before = null;
+        if ( array_key_exists( $post_ID, self::$content_before_save ) ) {
+            $content_before = self::$content_before_save[$post_ID];
+            unset(self::$content_before_save[$post_ID]);
+        }
+        // A title, slug, status or meta update does not change the content
+        if ( $content_before !== null && $content_before === $content ) {
+            return;
+        }
+        $stored_hash = (string) get_post_meta( $post_ID, 'bfe_post_content_hash', true );
+        if ( $stored_hash && hash_equals( $stored_hash, md5( $content ) ) ) {
             return;
         }
         update_post_meta( $post_ID, 'fe_post_updated_from_admin', 1 );
@@ -783,13 +901,26 @@ class SavePost {
     /**
      * Show shortcodes as text: [tag] becomes [[tag]], which WordPress prints as [tag]
      *
-     * @param array $data slashed post data.
+     * Shortcodes that were already in the post stay: a visitor editing a post
+     * made in wp-admin must not break the shortcodes an editor put there.
+     *
+     * @param array $data    slashed post data.
+     * @param array $postarr post data passed to wp_insert_post().
      * @return array
      */
-    public static function escape_shortcodes_in_post_data( $data ) {
+    public static function escape_shortcodes_in_post_data( $data, $postarr = [] ) {
+        $post_id = ( is_array( $postarr ) ? (int) ($postarr['ID'] ?? 0) : 0 );
         foreach ( ['post_content', 'post_excerpt'] as $key ) {
             if ( !empty( $data[$key] ) && is_string( $data[$key] ) ) {
-                $data[$key] = self::escape_shortcodes( $data[$key] );
+                // $data is slashed and already went through the HTML filter of this user:
+                // the stored text goes through the same, so both look alike
+                $existing = ( $post_id ? (string) sanitize_post_field(
+                    $key,
+                    wp_slash( (string) get_post_field( $key, $post_id, 'raw' ) ),
+                    $post_id,
+                    'db'
+                ) : '' );
+                $data[$key] = self::escape_shortcodes( $data[$key], $existing );
             }
         }
         return $data;
@@ -797,19 +928,54 @@ class SavePost {
 
     /**
      * @param string $content
+     * @param string $existing text already saved, its shortcodes are kept (each as often as it was there).
      * @return string
      */
-    public static function escape_shortcodes( $content ) {
+    public static function escape_shortcodes( $content, $existing = '' ) {
         if ( strpos( $content, '[' ) === false ) {
             return $content;
         }
-        return preg_replace_callback( '/' . get_shortcode_regex() . '/', function ( $match ) {
+        $regex = '/' . get_shortcode_regex() . '/';
+        $kept = [];
+        if ( $existing !== '' && strpos( $existing, '[' ) !== false && preg_match_all( $regex, $existing, $found ) ) {
+            $kept = array_count_values( array_map( [__CLASS__, 'shortcode_key'], $found[0] ) );
+        }
+        return preg_replace_callback( $regex, function ( $match ) use(&$kept) {
             // already escaped [[tag]]
             if ( $match[1] === '[' && $match[6] === ']' ) {
                 return $match[0];
             }
+            $key = self::shortcode_key( $match[0] );
+            if ( !empty( $kept[$key] ) ) {
+                $kept[$key]--;
+                return $match[0];
+            }
             return '[' . $match[0] . ']';
         }, $content );
+    }
+
+    /**
+     * A shortcode as it is compared with the saved text
+     *
+     * The editor gives back the text inside an enclosing shortcode with other
+     * line breaks, paragraphs and <img> instead of <img />; it is still the same.
+     *
+     * @param string $shortcode
+     * @return string
+     */
+    public static function shortcode_key( $shortcode ) {
+        $key = preg_replace( [
+            '#</?p(?:\\s[^>]*)?>|<br\\s*/?>#i',
+            '#\\s*/>#',
+            '/\\s+/u',
+            '/\\s*([<>])\\s*/'
+        ], [
+            ' ',
+            '>',
+            ' ',
+            '$1'
+        ], (string) $shortcode );
+        return trim( (string) $key );
     }
 
     /**

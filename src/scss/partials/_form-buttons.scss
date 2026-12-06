@@ -1,0 +1,109 @@
+/**
+ * Form control buttons in every design but Minimum Style (it keeps the browser look).
+ * Imported after the designs, so the same selectors win here.
+ *
+ * - Submit is the main button. Save Draft, Add New and Preview are outlined in the
+ *   button color of the form (--fus-button-accent, see Editor::form_buttons_style).
+ * - The bar above the fields stays in view while the form scrolls.
+ * - Phones: the buttons share rows instead of taking one row each.
+ */
+
+// the bar above the fields covers the fields under it: it takes the background of the form
+.fus-form.bfe-editor {
+    &.card-panel,
+    &.corporate-professional,
+    &.modern-minimal,
+    &.borderless-flat {
+        --fus-buttons-bar-bg: var(--form-bg);
+    }
+
+    // Simple Design has no background of its own: only its button panel gets one
+    &.default_2 {
+        --fus-buttons-bar-bg: transparent;
+
+        .fus-form-buttons-top .sub-header {
+            background: #ffffff;
+        }
+    }
+}
+
+.fus-form.bfe-editor:not(.no_style) {
+    // The buttons above the fields stay in view while the form scrolls and stop at the
+    // end of the form. They step back once the bottom bar is on the screen (front-form.js)
+    .fus-form-block-header.fus-form-buttons-top {
+        position: sticky;
+        top: var(--wp-admin--admin-bar--height, 0px);
+        z-index: 20;
+        background: var(--fus-buttons-bar-bg, #ffffff);
+
+        // the admin bar scrolls away on phones
+        @media (max-width: 600px) {
+            top: 0;
+        }
+
+        &.fus-buttons-unstuck {
+            position: static;
+        }
+    }
+
+    // a stuck bar does not touch the edge of the screen
+    &:is(.clean, .card-panel, .corporate-professional, .modern-minimal, .borderless-flat) .fus-form-block-header.fus-form-buttons-top {
+        padding-top: 8px;
+    }
+
+    .fus-form-block-header .sub-header .editor-button.fus-button-secondary[style*="--fus-button-accent"] {
+        color: var(--fus-button-accent);
+        background: transparent;
+        border: 1px solid var(--fus-button-accent);
+        box-shadow: none;
+        text-shadow: none;
+        filter: none;
+
+        &:hover,
+        &:focus-visible {
+            color: var(--fus-button-accent);
+            background: rgba(0, 0, 0, 0.04);
+            background: color-mix(in srgb, var(--fus-button-accent) 10%, transparent);
+            box-shadow: none;
+            transform: none;
+        }
+    }
+
+    // two buttons a row; a long label wraps inside its button, an odd last button takes the row
+    @media (max-width: 600px) {
+        .fus-form-block-header .sub-header {
+            flex-direction: row;
+            flex-wrap: wrap;
+            align-items: stretch;
+            gap: 8px;
+
+            .editor-button {
+                flex: 1 1 calc(50% - 4px);
+                width: auto;
+                min-width: 0;
+                min-height: 40px;
+                height: auto;
+                margin: 0;
+                padding: 8px 10px;
+                font-size: 14px;
+                line-height: 1.25;
+                white-space: normal;
+                text-align: center;
+            }
+        }
+
+        // the bar above the fields takes less of the screen
+        &:is(.card-panel, .corporate-professional, .modern-minimal, .borderless-flat) .fus-form-block-header.fus-form-buttons-top {
+            margin-bottom: 1.25rem;
+            padding-bottom: 12px;
+        }
+    }
+}
+
+// Modern Design: Preview is an eye icon, it does not grow
+@media (max-width: 600px) {
+    .fus-form.bfe-editor.default .fus-form-block-header .sub-header .fus-view-page {
+        flex: 0 0 auto;
+        padding: 0 10px;
+    }
+}

@@ -51,6 +51,10 @@
 
 @import "partials/form-themes/borderless-flat";
 
+@import "partials/form-buttons";
+
+@import "partials/form-field-errors";
+
 @import "components/user-admin-modern-minimal";
 
 @import "components/user-admin-card-panel";
@@ -60,3 +64,5 @@
 @import "components/user-admin-borderless-flat";
 
 @import "components/ai-assistant";
+
+@import "components/editorjs-wp-block";

@@ -85,13 +85,22 @@ class EditorWidget
 
         $post_edit_link = Editor::get_post_edit_link($post->ID);
 
+        if (!$post_edit_link) {
+            return false;
+        }
+
         $button_text = get_option('bfe_front_editor_edit_button_text');
 
         if(empty($button_text)){
             $button_text = __('Edit Current Post', 'front-editor');
         }
 
-        $widget_html = sprintf('<a class="bfe-edit-post-button %s" href="%s">%s</a>', $position, $post_edit_link, $button_text);
+        $widget_html = sprintf(
+            '<a class="bfe-edit-post-button %s" href="%s">%s</a>',
+            esc_attr($position),
+            esc_url($post_edit_link),
+            esc_html($button_text)
+        );
 
         return ['position' => $position, 'html' => $widget_html = apply_filters('bfe-editor-post-edit-button-html', $widget_html)];
     }

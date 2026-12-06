@@ -57,6 +57,7 @@ class Form
         require_once __DIR__ . '/fields/PostTitleField.php';
         require_once __DIR__ . '/fields/PostThumbField.php';
         require_once __DIR__ . '/fields/TinyMCE.php';
+        require_once __DIR__ . '/fields/EditorJsBlocks.php';
         require_once __DIR__ . '/fields/EditorJsField.php';
         require_once __DIR__ . '/fields/TaxonomiesFields.php';
         require_once __DIR__ . '/fields/TextField.php';

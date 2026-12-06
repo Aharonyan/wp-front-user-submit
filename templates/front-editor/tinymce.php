@@ -1,4 +1,4 @@
-<div class="textarea-field <?= $field['name'] ?> tinymce">
+<div class="textarea-field <?= esc_attr($field['name']) ?> tinymce">
     <?php
     $field_name = $field['name'];
     $field_label = $field['label'];
@@ -27,7 +27,7 @@
     $teeny = (isset($field['teeny']) && !empty($field['teeny'])) ? $field['teeny'] : false;
     $drag_drop_upload = (isset($field['drag_drop_upload']) && !empty($field['drag_drop_upload'])) ? $field['drag_drop_upload'] : false;
 
-    printf('<label for="%s">%s %s</label>', esc_attr($field_name), esc_attr($field_label), $required);
+    printf('<label for="%s">%s %s</label>', esc_attr($field_name), esc_html($field_label), $required);
 
     $settings  = [
         'wpautop'          => true,   // Whether to use wpautop for adding in paragraphs. Note that the paragraphs are added automatically when wpautop is false.

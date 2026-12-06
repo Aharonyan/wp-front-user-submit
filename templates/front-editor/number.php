@@ -27,8 +27,10 @@
         $step = $field['step'];
     }
 
+    $field_id = fus_field_html_id($attributes, $field['name']);
+
     if (isset($field['label'])) {
-        printf('<label for="%s">%s %s</label>', esc_attr($field['name']), esc_html($field['label']), $required);
+        printf('<label for="%s">%s %s</label>', esc_attr($field_id), esc_html($field['label']), $required);
     }
 
     $custom_keys = get_post_custom_keys($post_id);
@@ -40,9 +42,10 @@
     }
     
     printf(
-        '<input type="%s" required="%s" name="number[%s]" class="%s" value="%s" placeholder="%s" min="%s" max="%s" step="%s">',
+        '<input type="%s" id="%s"%s name="number[%s]" class="%s" value="%s" placeholder="%s" min="%s" max="%s" step="%s">',
         esc_attr($field['type']),
-        esc_attr($field['required']),
+        esc_attr($field_id),
+        !empty($field['required']) ? ' required' : '',
         esc_attr($field['name']),
         esc_attr($field['className']),
         esc_attr((string) $value),

@@ -3,7 +3,8 @@
     background: #007cba;
     border: 1px solid #007cba;
     color: #fff;
-    text-decoration: none;
+    // a button, not a text link: theme link styles do not underline it
+    text-decoration: none !important;
     text-shadow: none;
     margin: 0;
     padding: 4px 12px;

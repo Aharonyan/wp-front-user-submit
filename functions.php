@@ -131,6 +131,23 @@ function fe_template_path($template)
 }
 
 /**
+ * Unique id of a field element, also with several forms on one page
+ *
+ * Labels point to it, so a click on the label goes to the right field.
+ *
+ * @param array      $attributes form attributes (id).
+ * @param string     $name       field name.
+ * @param string|int $suffix     option of a radio or checkbox group.
+ * @return string
+ */
+function fus_field_html_id($attributes, $name, $suffix = '')
+{
+    $id = sprintf('fus-%d-%s', (int) ($attributes['id'] ?? 0), sanitize_html_class((string) $name, 'field'));
+
+    return $suffix === '' ? $id : $id . '-' . sanitize_html_class((string) $suffix, 'option');
+}
+
+/**
  * Get the base URL of the current admin page, with query params.
  *
  * @return string

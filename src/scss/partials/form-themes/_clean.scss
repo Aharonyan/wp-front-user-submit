@@ -133,13 +133,15 @@
     }
 
     // Text controls
-    input[type="fus_post_title"],
+    input.fus_post_title,
     input[type="text"]:not(.fus_post_id):not([name="form_id"]),
     input[type="email"],
     input[type="url"],
     input[type="tel"],
     input[type="number"],
     input[type="date"],
+    input[type="time"],
+    input[type="datetime-local"],
     input[type="google_map"],
     textarea:not(.editor-textarea),
     select {
@@ -240,6 +242,10 @@
         margin: var(--fus-clean-gap) 0 0;
         padding: 0;
 
+        &.fus-form-buttons-top {
+            margin: 0 0 var(--fus-clean-gap);
+        }
+
         .sub-header {
             display: flex;
             flex-wrap: wrap;
@@ -251,10 +257,10 @@
             box-shadow: none;
         }
 
-        button.editor-button {
+        .editor-button {
             min-height: 44px;
             margin: 0;
-            padding: 10px 22px;
+            padding: 10px 18px;
             color: #ffffff;
             font: inherit;
             font-size: 15px;
@@ -264,7 +270,7 @@
             text-transform: none;
             background: var(--fus-clean-accent);
             border: 1px solid var(--fus-clean-accent);
-            border-radius: var(--fus-clean-radius) !important;
+            border-radius: var(--fus-clean-radius);
             box-shadow: none;
             cursor: pointer;
             transition: filter 0.15s ease;
@@ -277,6 +283,17 @@
                 outline: 3px solid var(--fus-clean-ring);
                 outline-offset: 2px;
             }
+
+            // Save Draft, Add New, Preview: outlined, Submit is the main button
+            &.fus-button-secondary {
+                color: var(--fus-clean-accent);
+                background: #ffffff;
+
+                &:hover {
+                    filter: none;
+                    background: var(--fus-clean-ring);
+                }
+            }
         }
     }
 
@@ -284,7 +301,7 @@
         padding: 20px;
         border-radius: 12px;
 
-        .fus-form-block-header button.editor-button {
+        .fus-form-block-header .editor-button {
             flex: 1 1 100%;
         }
     }

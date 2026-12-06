@@ -6,6 +6,8 @@
     .hidden-fields {
         display: none;
     }
+    // the buttons above the fields stay in view while the form scrolls (partials/_form-buttons.scss)
+    --fus-buttons-bar-bg: #{$white};
     .fus-form-block-header,
     .wrapper {
         max-width: $editor-max-width;
@@ -25,16 +27,15 @@
                 display: none;
             }
             &.top {
-                height: 50px;
+                // the buttons wrap to a second row on phones instead of leaving the bar
+                min-height: 50px;
+                box-sizing: border-box;
+                padding-top: 8px;
+                padding-bottom: 8px;
+                row-gap: 8px;
                 box-shadow:
                     0 6px 17px -2px rgba(0, 0, 0, 0.02),
                     0 2px 2px -1px rgba(0, 0, 0, 0.04);
-            }
-            &.sticky {
-                position: fixed;
-                bottom: 0;
-                transition: all 0.3s ease-out;
-                z-index: 9000;
             }
             .editor-button {
                 white-space: nowrap;
@@ -67,21 +68,21 @@
                 &.hide {
                     display: none;
                 }
-                a{
-                    border: 0px !important;
-                }
             }
+            // Preview is an eye icon; its text stays for screen readers
             .fus-view-page {
-                display: flex;
+                display: inline-flex;
                 background: none;
-                padding: 0px;
+                padding: 0 6px;
                 border: 0px;
-                a {
-                    padding: 6px;
-                    height: inherit;
-                }
+                box-shadow: none;
                 .fus-button-text {
-                    display: none;
+                    position: absolute;
+                    width: 1px;
+                    height: 1px;
+                    overflow: hidden;
+                    clip: rect(0 0 0 0);
+                    white-space: nowrap;
                 }
                 .button-icon {
                     display: block;
@@ -92,6 +93,21 @@
             }
             .fus-wrap {
                 width: 100%;
+            }
+            // choice groups and text areas take the whole row (side by side their
+            // options ran into each other), inputs the width of the form
+            .radio-wrap,
+            .checkbox-wrap,
+            .textarea-field {
+                width: 100%;
+                margin: 10px 0;
+            }
+            .fe_custom_field input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]),
+            .textarea-field textarea:not(.editor-textarea) {
+                width: 100%;
+                max-width: 100%;
+                box-sizing: border-box;
+                min-height: 34px;
             }
             .EditorJS-editor {
                 border: 1px solid rgba(0, 0, 0, 0.15);
@@ -141,6 +157,9 @@
                 font-size: 36px;
                 line-height: 1.3em;
                 font-weight: 500;
+                @media (max-width: 600px) {
+                    font-size: 26px;
+                }
                 &::placeholder {
                     color: grey;
                 }

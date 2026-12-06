@@ -17,10 +17,6 @@ $error_color: #ff9494;
     }
 
     .fus-view-page {
-        .fus-button-text {
-            color: initial;
-        }
-
         .button-icon {
             display: none;
         }
@@ -30,13 +26,32 @@ $error_color: #ff9494;
         }
     }
 
-    .EditorJS-editor {
-        border: 1px solid;
+    // the status bar of the Markdown editor floats: keep the next label below it
+    .fus-md-editor-field-wrap {
+        display: flow-root;
     }
 
-    .fus_post_title {
-        border: none;
-        resize: none;
+    // Add New and Preview are links that look like the buttons next to them:
+    // theme link styles (underline on hover, focus or visited) do not reach them
+    .fus-form-block-header a.editor-button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        box-sizing: border-box;
+        text-decoration: none !important;
+        cursor: pointer;
+
+        &:hover,
+        &:focus,
+        &:active,
+        &:visited {
+            text-decoration: none !important;
+        }
+    }
+
+    .EditorJS-editor {
+        border: 1px solid;
     }
 
     .ce-paragraph {
@@ -248,6 +263,16 @@ $error_color: #ff9494;
             border-color 0.15s ease-in-out,
             box-shadow 0.15s ease-in-out;
 
+        &.btn-default {
+            color: #212529;
+            background-color: #f8f9fa;
+            border-color: #ced4da;
+
+            &:hover {
+                background-color: #e2e6ea;
+            }
+        }
+
         &.btn-primary {
             color: #fff;
             background-color: #007bff;
@@ -308,13 +333,6 @@ $error_color: #ff9494;
             }
         }
     }
-    .field_error {
-        border: 2px solid $error_color !important;
-        margin-top: 5px;
-        margin-bottom: 5px;
-        padding: 5px;
-        border-radius: 5px !important;
-    }
     // a hidden field has nothing to show, it must not take a row in the form
     .fus-hidden-field {
         display: none !important;
@@ -362,19 +380,23 @@ $error_color: #ff9494;
     padding: 10px;
     margin: 10px 0px;
 
+    // the colored border stays, the text is dark enough to read on white
     &.success {
         border: 2px solid #4bb543;
-        color: #4bb543;
+        color: #166534;
+        background-color: #f0fdf4;
     }
 
     &.warning {
         border: 2px solid #ffcc00;
-        color: #ffcc00;
+        color: #854d0e;
+        background-color: #fffbeb;
     }
 
     &.error {
         border: 2px solid $error_color;
-        color: $error_color;
+        color: #991b1b;
+        background-color: #fef2f2;
     }
 }
 

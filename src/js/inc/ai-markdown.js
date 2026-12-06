@@ -109,6 +109,9 @@ export const editorJsBlocksToMarkdown = (blocks) => blocks.map((block) => {
             }).join('\n');
         case 'quote':
             return `> ${htmlToInlineMarkdown(data.text || '')}`;
+        case 'wpBlock':
+            // kept WordPress blocks are not rewritten, the assistant keeps them in place
+            return '';
         default:
             return htmlToInlineMarkdown(data.text || data.caption || '');
     }

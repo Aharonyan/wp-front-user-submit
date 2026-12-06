@@ -1,0 +1,41 @@
+// "WordPress block" card in EditorJS: a part of the post kept as it is
+// (src/js/inc/editorjs-wp-block.js)
+.fus-wp-block {
+    margin: 6px 0;
+    padding: 12px 14px;
+    border: 1px dashed rgba(0, 0, 0, .25);
+    border-radius: 6px;
+    background: rgba(0, 0, 0, .03);
+    color: inherit;
+    cursor: default;
+    user-select: none;
+
+    .fus-wp-block-title {
+        font-size: 13px;
+        font-weight: 600;
+        opacity: .8;
+    }
+
+    .fus-wp-block-image {
+        display: block;
+        max-width: 100%;
+        max-height: 160px;
+        margin-top: 8px;
+        border-radius: 4px;
+        object-fit: cover;
+    }
+
+    .fus-wp-block-text {
+        margin-top: 6px;
+        font-size: 14px;
+        line-height: 1.4;
+        opacity: .75;
+        overflow-wrap: anywhere;
+    }
+
+    .fus-wp-block-note {
+        margin-top: 8px;
+        font-size: 12px;
+        opacity: .6;
+    }
+}

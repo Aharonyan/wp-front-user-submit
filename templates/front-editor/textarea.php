@@ -30,13 +30,14 @@ if (isset($field['editor_type'])) {
             $required = '<span class="required">*</span>';
         }
     }
-    printf('<label for="%s">%s %s</label>', esc_attr($field['name']), esc_html($field['label']),$required);
+    // the id stays the field name: the AI assistant and custom code know the field by it
+    $field_id = $field['name'];
+    printf('<label for="%s">%s %s</label>', esc_attr($field_id), esc_html($field['label']),$required);
 
     $simple_textarea = sprintf(
-        '<textarea id="%s" type="%s" required="%s" rows="%s" name="textarea[%s]" class="%s" placeholder="%s" %s>%s</textarea>',
-        esc_attr($field['name']),
-        esc_attr($field['subtype'] ?? 'textarea'),
-        esc_attr($field['required']),
+        '<textarea id="%s"%s rows="%s" name="textarea[%s]" class="%s" placeholder="%s" %s>%s</textarea>',
+        esc_attr($field_id),
+        !empty($field['required']) ? ' required' : '',
         esc_attr($rows),
         esc_attr($field['name']),
         esc_attr($field['className']),

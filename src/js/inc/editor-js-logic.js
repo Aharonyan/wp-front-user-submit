@@ -6,6 +6,8 @@ import Header from '@editorjs/header';
 
 import Paragraph from '@editorjs/paragraph';
 
+import { saveEditor } from './editorjs-emoji';
+
 import ImageTool from '@editorjs/image';
 
 import Embed from '@editorjs/embed';
@@ -43,6 +45,8 @@ import AttachesTool from '@editorjs/attaches';
 import RawTool from '@editorjs/raw';
 
 import AlignmentTuneTool from 'editorjs-text-alignment-blocktune';
+
+import WpBlock, { WP_BLOCK_TYPE } from './editorjs-wp-block';
 
 
 export default ($) => {
@@ -90,7 +94,7 @@ export default ($) => {
         if (!editor || !input || typeof editor.save !== 'function') {
             return Promise.resolve();
         }
-        return editor.save()
+        return saveEditor(editor, document.getElementById(container_id))
             .then((data) => {
                 input.value = JSON.stringify(data);
             })
@@ -300,6 +304,11 @@ export default ($) => {
                     config: {
                         default: "left",
                     }
+                },
+                // parts of the post EditorJS cannot edit, kept as they are (EditorJsBlocks.php)
+                [WP_BLOCK_TYPE]: {
+                    class: WpBlock,
+                    config: editor_data.translations?.wp_block || {}
                 },
                 //linkTool: LinkTool,
                 //raw: RawTool

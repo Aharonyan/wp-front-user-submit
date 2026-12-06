@@ -76,6 +76,8 @@
     input[type="tel"],
     input[type="number"],
     input[type="date"],
+    input[type="time"],
+    input[type="datetime-local"],
     input[type="password"],
     input[type="google_map"],
     textarea,
@@ -119,7 +121,7 @@
     .fus-post-title {
         margin-bottom: var(--form-spacing);
 
-        input[type="fus_post_title"] {
+        input.fus_post_title {
             font-size: 1.25rem;
             font-weight: 500;
             padding: 1rem;
@@ -357,7 +359,9 @@
 
         // Date Field
         &.date-field {
-            input[type="date"] {
+            input[type="date"],
+            input[type="time"],
+            input[type="datetime-local"] {
                 position: relative;
 
                 &::-webkit-calendar-picker-indicator {
@@ -482,14 +486,20 @@
 
         .sub-header {
             display: flex;
+            flex-wrap: wrap;
             gap: 1rem;
             align-items: center;
             width: 100%;
 
-            button {
+            .editor-button {
+                white-space: nowrap;
+                // buttons and links (Add New, Preview) get the same font and height
+                box-sizing: border-box;
+                font-family: inherit;
+                line-height: 1.25;
                 background: var(--form-button-bg);
                 color: var(--form-button-text);
-                border: none;
+                border: 1px solid transparent;
                 padding: 0.875rem 2rem;
                 border-radius: var(--form-radius);
                 font-weight: 600;
@@ -511,7 +521,9 @@
                     }
                 }
 
-                &.view-page {
+                // Add New and Preview are outlined
+                &.view-page,
+                &.fus-add-new {
                     background: transparent;
                     color: var(--form-border-focus);
                     border: 1px solid var(--form-border-focus);
@@ -523,6 +535,16 @@
                 }
             }
         }
+    }
+
+    // Buttons above the fields: the line and the space are below them
+    .fus-form-block-header.fus-form-buttons-top {
+        margin-top: 0;
+        margin-bottom: 2rem;
+        padding-top: 0;
+        padding-bottom: 1.5rem;
+        border-top: 0;
+        border-bottom: 1px solid var(--form-border);
     }
 
     // Messages
@@ -580,7 +602,7 @@
             flex-direction: column;
             align-items: stretch;
 
-            button {
+            .editor-button {
                 width: 100%;
                 text-align: center;
             }
@@ -602,6 +624,8 @@
         input[type="tel"],
         input[type="number"],
         input[type="date"],
+        input[type="time"],
+        input[type="datetime-local"],
         input[type="password"],
         textarea,
         select {

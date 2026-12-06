@@ -24,25 +24,26 @@ $button_radius = isset($buttons['border-radius']) ? $buttons['border-radius'] : 
     <tr class="setting">
         <th><?= __('Buttons background color', 'front-editor') ?></th>
         <td>
-            <input  data-coloris type="text" name="settings[design][buttons][background]" value="<?= $button_background ?>" />
+            <input  data-coloris type="text" name="settings[design][buttons][background]" value="<?= esc_attr($button_background) ?>" />
         </td>
     </tr>
     <tr class="setting">
         <th><?= __('Buttons text color', 'front-editor') ?></th>
         <td>
-            <input  data-coloris type="text" name="settings[design][buttons][color]" value="<?= $button_color ?>" />
+            <input  data-coloris type="text" name="settings[design][buttons][color]" value="<?= esc_attr($button_color) ?>" />
         </td>
     </tr>
     <tr class="setting">
         <th><?= __('Buttons border color', 'front-editor') ?></th>
         <td>
-            <input  data-coloris type="text" name="settings[design][buttons][border]" value="<?= $button_border ?>" />
+            <input  data-coloris type="text" name="settings[design][buttons][border]" value="<?= esc_attr($button_border) ?>" />
         </td>
     </tr>
     <tr class="setting">
         <th><?= __('Buttons border radius', 'front-editor') ?></th>
         <td>
-            <input type="number" name="settings[design][buttons][border-radius]" value="<?= $button_radius ?>" />
+            <input type="number" name="settings[design][buttons][border-radius]" value="<?= esc_attr($button_radius) ?>" />
+            <p class="description"><?= esc_html__('5 keeps the rounding of the form design.', 'front-editor') ?></p>
         </td>
     </tr>
 </tbody>

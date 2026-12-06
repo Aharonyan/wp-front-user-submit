@@ -11,9 +11,21 @@ $shadow_border: 1px 2px 5px 0px rgba(227, 218, 227, 1);
         .editor-button,
         .fus-view-page {
             color: $white_color;
+            // forms saved without button colors: the default colors of the settings
+            background-color: #6161ff;
+            border: 1px solid #6161ff;
+            // buttons and links (Add New, Preview) use the same text
+            font-family: inherit;
+            font-size: 14px;
+            line-height: 1.4;
             padding: 5px 10px;
             border-radius: 5px;
             margin-right: 10px;
+            // Save Draft, Add New, Preview: outlined, Submit is the main button
+            &.fus-button-secondary {
+                color: #6161ff;
+                background-color: $white_color;
+            }
             a {
                 color: $white_color;
                 text-decoration: none;
@@ -56,6 +68,10 @@ $shadow_border: 1px 2px 5px 0px rgba(227, 218, 227, 1);
         }
         textarea{
             width: 100%;
+        }
+        .fe_custom_field input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]) {
+            width: 100%;
+            box-sizing: border-box;
         }
         .EditorJS-editor {
             box-shadow: $shadow_border;

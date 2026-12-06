@@ -15,8 +15,8 @@
 
     $class = "fus_post_title";
 
-    if (isset($field['className'])) {
-        $class .= $field['className'];
+    if (!empty($field['className'])) {
+        $class .= ' ' . $field['className'];
     }
 
     $html_element = 'textarea';
@@ -45,22 +45,20 @@
 
     if ($html_element === 'input') {
         printf(
-            '<%s class="%s" type="%s" id="fus_post_title" name="post_title" placeholder="%s" rows="2" value="%s">',
-            $html_element,
-            $text_type,
-            $class,
+            '<input class="%s" type="%s" id="fus_post_title" name="post_title" placeholder="%s" value="%s">',
+            esc_attr($class),
+            esc_attr($text_type),
             esc_attr($placeholder),
             esc_attr($title)
         );
     } else {
+        // a hidden title has no textarea look
         printf(
-            '<%s class="%s" type="%s" id="fus_post_title" name="post_title" placeholder="%s" rows="2">%s</%s>',
-            $html_element,
-            $text_type,
-            $class,
+            '<textarea class="%s" id="fus_post_title" name="post_title" placeholder="%s" rows="2"%s>%s</textarea>',
+            esc_attr($class),
             esc_attr($placeholder),
-            esc_html($title),
-            $html_element
+            $hide_field ? ' hidden' : '',
+            esc_html($title)
         );
     }
 

@@ -1,5 +1,5 @@
-<div class="file-field file-<?= $field['name'] ?>-wrap">
-    <input type="hidden" class="file_field" name="<?= sprintf('file_field[%s]', $field['name']) ?>">
+<div class="file-field file-<?= esc_attr($field['name']) ?>-wrap">
+    <input type="hidden" class="file_field" name="<?= esc_attr(sprintf('file_field[%s]', $field['name'])) ?>">
     <?php
     $all_file_props = [];
     foreach ($field as $key => $prop) {
@@ -30,12 +30,13 @@
 
     $all_file_props['files'] = $files;
 
-    printf('<script type="application/json">%s</script>', json_encode($all_file_props));
+    printf('<script type="application/json">%s</script>', wp_json_encode($all_file_props, JSON_HEX_TAG | JSON_HEX_AMP));
 
-    printf('<label for="%s">%s %s</label>', esc_attr($field['name']), esc_html($field['label']), $required);
+    // FilePond replaces the file input: file-field.js points the label to its own input
+    printf('<label for="%s" id="%s">%s %s</label>', esc_attr($field['name']), esc_attr(fus_field_html_id($attributes, $field['name'], 'label')), esc_html($field['label']), $required);
     printf(
-        '<input type="file" required="%s" id="%s" name="files_%s" class="file_upload %s" value="%s" accept="%s" %s %s %s %s>',
-        $field['required'] ? 'required' : '',
+        '<input type="file"%s id="%s" name="files_%s" class="file_upload %s" value="%s" accept="%s" %s %s %s %s>',
+        !empty($field['required']) ? ' required' : '',
         esc_attr($field['name']),
         esc_attr($field['name']),
         esc_attr($field['className']),
@@ -44,10 +45,10 @@
         sprintf('data-max-file-size="%s"', esc_html($field['max_size']) . 'KB'),
         sprintf('data-max-files="%s"', esc_html($field['max_files'])),
         $field['multiple'] ? 'multiple' : '',
-        sprintf('data-label-idle="%s"', esc_html($field['placeholder']))
+        sprintf('data-label-idle="%s"', esc_attr($field['placeholder'] ?? ''))
     );
     if (isset($field['description'])) {
-        printf('<p class="fus-custom-field-description %s">%s</p>', esc_attr($field['name']), esc_attr($field['description']));
+        printf('<p class="fus-custom-field-description %s">%s</p>', esc_attr($field['name']), esc_html($field['description']));
     }
 
     ?>

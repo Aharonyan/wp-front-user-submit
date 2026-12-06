@@ -46,8 +46,10 @@ class Block
             $asset['version']
         );
 
+        $edit_link = Editor::get_front_edit_link(get_the_ID());
+
         $data = [
-            'fe_edit_link' => Editor::get_post_edit_link(get_the_ID()),
+            'fe_edit_link' => $edit_link ? $edit_link : '',
             'translations' => [
                 'title' => __('Select Post Form', 'front-editor'),
                 'fe_edit_link_text' => __('Edit in front editor', 'front-editor'),
@@ -61,9 +63,9 @@ class Block
         $data['post_form_list'] = self::get_list_of_post_forms();
 
         /**
-         * If post edited with Front Editor
+         * If post edited with Front Editor and the front editor can open it
          */
-        if (get_post_meta(get_the_ID(), 'bfe_editor_js_data', true)) {
+        if ($edit_link && get_post_meta(get_the_ID(), 'bfe_editor_js_data', true)) {
             $data['fe_show_warning_message'] = 1;
         }
 

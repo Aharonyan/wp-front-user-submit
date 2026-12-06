@@ -122,11 +122,24 @@ class MenuSettings
 		global $post;
 		$id = $post->ID;
 		$class = 'notice notice-error';
-		$message = sprintf(
-			__('This post created with the Front Editor plugin. Please edit it using Front Editor to not have issues with the plugin!', 'front-editor')
-		);
+		$message = __('This post created with the Front Editor plugin. Please edit it using Front Editor to not have issues with the plugin!', 'front-editor');
+		$edit_link = Editor::get_front_edit_link($id);
 
-		printf('<div class="%s"><p>%s</p><a href="%s">%s</a></div>', esc_attr($class), $message, Editor::get_post_edit_link($id), __('Edit in front editor', 'front-editor'));
+		if ($edit_link) {
+			printf(
+				'<div class="%s"><p>%s</p><a href="%s">%s</a></div>',
+				esc_attr($class),
+				esc_html($message),
+				esc_url($edit_link),
+				esc_html__('Edit in front editor', 'front-editor')
+			);
+		} else {
+			printf(
+				'<div class="%s"><p>%s</p></div>',
+				esc_attr($class),
+				esc_html($message)
+			);
+		}
 	}
 
 	/**
@@ -147,6 +160,16 @@ class MenuSettings
 				'title' => __('- Edit Button Text', 'front-editor'),
 				'callback' => 'edit_button_text'
 			],
+			'bfe_front_editor_foreign_post_edit' => [
+				'title' => __('Posts created outside the plugin', 'front-editor'),
+				'callback' => 'foreign_post_edit_mode',
+				'sanitize_callback' => [__CLASS__, 'sanitize_foreign_post_edit_mode']
+			],
+			'bfe_front_editor_foreign_post_form' => [
+				'title' => __('Fallback form for those posts', 'front-editor'),
+				'callback' => 'foreign_post_edit_form',
+				'sanitize_callback' => [__CLASS__, 'sanitize_foreign_post_form']
+			],
 			'bfe_front_editor_wp_admin_menu' => [
 				'title' => __('WordPress admin bar', 'front-editor'),
 				'callback' => 'wp_admin_menu'
@@ -163,7 +186,12 @@ class MenuSettings
 		];
 
 		foreach ($settings as $option_name => $setting) {
-			register_setting('front_editor_settings', $option_name);
+			if (!empty($setting['sanitize_callback'])) {
+				register_setting('front_editor_settings', $option_name, ['sanitize_callback' => $setting['sanitize_callback']]);
+			} else {
+				register_setting('front_editor_settings', $option_name);
+			}
+
 			add_settings_field(
 				$option_name,
 				$setting['title'],
@@ -1094,6 +1122,137 @@ class MenuSettings
 		printf('<input name="%s" value="%s">', $id, $input_value);
 
 		echo sprintf('<p>%s</p>', __('Add edit button text', 'front-editor'));
+	}
+
+	/**
+	 * How to edit posts created outside the plugin
+	 *
+	 * @param array $val
+	 * @return void
+	 */
+	public static function foreign_post_edit_mode($val)
+	{
+		$id = $val['id'];
+		$current = get_option($id, 'auto');
+
+		if (!$current) {
+			$current = 'auto';
+		}
+
+		$options = [
+			'auto' => __('Auto: WordPress editor if the user can open it, otherwise a front-end form', 'front-editor'),
+			'wp_editor' => __('WordPress editor only (Gutenberg or Classic)', 'front-editor'),
+			'front_form' => __('Front-end form only', 'front-editor'),
+			'disabled' => __('Do not show an edit link', 'front-editor'),
+		];
+
+		printf('<select name="%s">', esc_attr($id));
+
+		foreach ($options as $value => $label) {
+			printf(
+				'<option value="%s" %s>%s</option>',
+				esc_attr($value),
+				selected($current, $value, false),
+				esc_html($label)
+			);
+		}
+
+		echo '</select>';
+		printf(
+			'<p>%s</p>',
+			esc_html__('Posts created with a form keep their form. This setting is only for posts created in wp-admin, by an import or by another plugin.', 'front-editor')
+		);
+	}
+
+	/**
+	 * Sanitize the edit mode for posts created outside the plugin
+	 *
+	 * @param mixed $value
+	 * @return string
+	 */
+	public static function sanitize_foreign_post_edit_mode($value)
+	{
+		$modes = ['auto', 'wp_editor', 'front_form', 'disabled'];
+
+		return in_array($value, $modes, true) ? $value : 'auto';
+	}
+
+	/**
+	 * Fallback front-end form for posts created outside the plugin
+	 *
+	 * @param array $val
+	 * @return void
+	 */
+	public static function foreign_post_edit_form($val)
+	{
+		$id = $val['id'];
+		$current = (string) get_option($id, 'auto');
+
+		if ($current === '') {
+			$current = 'auto';
+		}
+
+		$forms = get_posts([
+			'post_type' => 'fe_post_form',
+			'post_status' => 'publish',
+			'posts_per_page' => -1,
+			'orderby' => ['menu_order' => 'ASC', 'date' => 'ASC'],
+		]);
+
+		printf('<select name="%s">', esc_attr($id));
+		printf(
+			'<option value="auto" %s>%s</option>',
+			selected($current, 'auto', false),
+			esc_html__('Auto: first suitable form for the post type', 'front-editor')
+		);
+
+		foreach ($forms as $form) {
+			$form_settings = get_post_meta($form->ID, 'fe_form_settings', true);
+
+			if (!Editor::form_has_edit_page($form->ID)) {
+				continue;
+			}
+
+			$post_type = is_array($form_settings) && !empty($form_settings['fe_post_type']) ? $form_settings['fe_post_type'] : 'post';
+			$content = Editor::form_edits_post_content($form->ID)
+				? __('edits content', 'front-editor')
+				: __('no content editor', 'front-editor');
+			$label = sprintf('%s (ID %d, %s, %s)', $form->post_title, $form->ID, $post_type, $content);
+
+			printf(
+				'<option value="%d" %s>%s</option>',
+				(int) $form->ID,
+				selected($current, (string) $form->ID, false),
+				esc_html($label)
+			);
+		}
+
+		echo '</select>';
+		printf(
+			'<p>%s</p>',
+			esc_html__('Auto picks a published form for the same post type: first one with the EditorJS field (it keeps blocks it cannot edit), then one with another content editor. Only forms with a working edit page can be used.', 'front-editor')
+		);
+	}
+
+	/**
+	 * Sanitize the fallback form id
+	 *
+	 * @param mixed $value
+	 * @return string
+	 */
+	public static function sanitize_foreign_post_form($value)
+	{
+		if (!is_scalar($value)) {
+			return 'auto';
+		}
+
+		if ($value === 'auto') {
+			return 'auto';
+		}
+
+		$form_id = absint($value);
+
+		return $form_id ? (string) $form_id : 'auto';
 	}
 
 	public static function google_map_api($val)

@@ -61,21 +61,22 @@ if (isset($field['required'])) {
 }
 
 ?>
-<div class="select-wrap <?= $field['type'] ?>">
-    <input type="hidden" name="<?= sprintf('tax[%s][required]', $tax_name) ?>" value="<?= $field['required'] ? 1 : 0 ?>">
-    <input type="hidden" name="<?= sprintf('tax[%s][default_terms]', $tax_name) ?>" value="<?= !empty($field['default_terms']) ? esc_attr($field['default_terms']) : '' ?>">
-    <label for="<?= $field['type'] ?>"><?php echo esc_html($field['label']); ?> <?= $required ?></label>
+<?php $field_id = fus_field_html_id($attributes, $field['type']); ?>
+<div class="select-wrap <?= esc_attr($field['type']) ?>">
+    <input type="hidden" name="<?= esc_attr(sprintf('tax[%s][required]', $tax_name)) ?>" value="<?= $field['required'] ? 1 : 0 ?>">
+    <input type="hidden" name="<?= esc_attr(sprintf('tax[%s][default_terms]', $tax_name)) ?>" value="<?= !empty($field['default_terms']) ? esc_attr($field['default_terms']) : '' ?>">
+    <label for="<?= esc_attr($field_id) ?>"><?php echo esc_html($field['label']); ?> <?= $required ?></label>
     <?php
     printf(
         '<select name="%s" id="%s" class="taxonomy-select %s" %s data-placeholder="%s" %s %s %s %s>',
-        $select_name,
-        $field['type'],
-        $tax_name,
+        esc_attr($select_name),
+        esc_attr($field_id),
+        esc_attr($tax_name),
         $field['multiple'] ? 'multiple' : '',
         esc_attr($placeholder),
         ($add_new) ? 'data-add-new="1"' : '',
-        ($search_placeholder)?sprintf('data-search-placeholder="%s"',$search_placeholder):'',
-        ($search_error_text)?sprintf('data-search-text="%s"',$search_error_text):'',
+        ($search_placeholder)?sprintf('data-search-placeholder="%s"', esc_attr($search_placeholder)):'',
+        ($search_error_text)?sprintf('data-search-text="%s"', esc_attr($search_error_text)):'',
         ($show_search) ? 'data-show-search="1"' : '',
     )
     ?>
@@ -89,7 +90,7 @@ if (isset($field['required'])) {
             in_array($term_id, $has_terms) ? 'selected' : '',
             $term_id,
             $hierarchically ? 'class="optionGroup"' : '',
-            $optgroup->name
+            esc_html($optgroup->name)
         );
         foreach ($optgroup->children as $term) {
             $term_id = (int) $term->term_id;
@@ -99,7 +100,7 @@ if (isset($field['required'])) {
                 in_array($term_id, $has_terms) ? 'selected' : '',
                 $term_id,
                 $hierarchically ? 'class="optionChild"' : '',
-                $term->name
+                esc_html($term->name)
             );
         }
     }
@@ -107,8 +108,8 @@ if (isset($field['required'])) {
     ?>
     </select>
     <?php
-    if (isset($field['description']) && $field['subtype'] !== 'hidden') {
-        printf('<p class="fus-custom-field-description %s">%s</p>', $field_name, esc_attr($field['description']));
+    if (isset($field['description'])) {
+        printf('<p class="fus-custom-field-description %s">%s</p>', esc_attr($tax_name), esc_html($field['description']));
     }
     ?>
 </div>

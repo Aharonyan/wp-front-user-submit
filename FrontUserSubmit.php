@@ -179,7 +179,9 @@ class FrontUserSubmit
   public static function add_link_to_edit_this_post($actions, $post)
   {
     if ($post->post_type !== 'fe_post_form') {
-      if ($edit_link = Editor::get_post_edit_link($post->ID)) {
+      // Label says "front editor", so this must be the form, never the WordPress editor.
+      $edit_link = Editor::get_front_edit_link($post->ID);
+      if ($edit_link) {
         $actions['bfe_front_editor_link'] = sprintf(
           '<a target="_blank" style="color:#388ffe;" href="%s">%s</a>',
           $edit_link,

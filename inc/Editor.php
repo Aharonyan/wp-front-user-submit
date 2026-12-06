@@ -11,6 +11,15 @@ namespace BFE;
  */
 class Editor
 {
+	/** Button radius setting that keeps the rounding of the form design */
+	const DEFAULT_BUTTON_RADIUS = 5;
+
+	/**
+	 * Form settings the page script gets. The others stay on the server: notification
+	 * addresses and texts, payment and redirect settings are not for visitors.
+	 */
+	const FRONT_FORM_SETTINGS = ['error_success_messages', 'control_buttons', 'form_theme', 'save_draft', 'preview_button', 'fe_add_new_button', 'guest_post', 'fe_post_type'];
+
 
 	/**
 	 * Page editor init
@@ -46,6 +55,15 @@ class Editor
 			if (!get_post_status($post_id)) {
 				return sprintf('<h2>%s</h2>', __('The post you trying to edit is not exist, please create a new one', 'front-editor'));
 			}
+
+			// A form for another post type has fields for that type and could hide
+			// the post's content. Posts the form created are always its own.
+			if (!self::form_matches_post_type($attributes['id'], $post_id)) {
+				return sprintf(
+					'<div class="fus-info">%s</div>',
+					__('This form is for another post type. Open the post with a form for its post type or edit it in WordPress.', 'front-editor')
+				);
+			}
 		}
 
 		$can_edit = self::can_edit_post(0, $post_id, $attributes['id']);
@@ -74,14 +92,15 @@ class Editor
 			'rest_url_image' 	=> add_query_arg($upload_query, get_rest_url(null, 'bfe/v1/upload_image')),
 			'rest_url_upload_file' 	=> add_query_arg($upload_query, get_rest_url(null, 'bfe/v1/upload_file')),
 			'rest_url_post_thumb_uploading_image' 	=> get_rest_url(null, 'bfe/v1/post_thumb_uploading_image'),
-			'form_settings' => $form_settings,
+			'form_settings' => array_intersect_key((array) $form_settings, array_flip(self::FRONT_FORM_SETTINGS)),
 			'translations'      => [
 				'save_button' => [
 					'publish'  => $submit_button_text,
 					'updating' => sprintf('%s...', __('Updating', 'front-editor')),
 					'update'   => $update_button_text,
 				],
-				'default_error_message' => __('Something goes wrong try later', 'front-editor')
+				'default_error_message' => __('Something goes wrong try later', 'front-editor'),
+				'required_fields' => __('Please fill in the required fields.', 'front-editor'),
 			],
 		];
 
@@ -216,58 +235,591 @@ class Editor
 	}
 
 	/**
+	 * May this form edit this post: the post was created with it, or it is for the post's type
+	 *
+	 * @param int $form_id
+	 * @param int $post_id
+	 * @return bool
+	 */
+	public static function form_matches_post_type($form_id, $post_id)
+	{
+		$form_id = (int) $form_id;
+		$post_id = (int) $post_id;
+
+		if ($form_id && (int) get_post_meta($post_id, 'BFE_the_post_edited_by', true) === $form_id) {
+			return true;
+		}
+
+		$form_settings = $form_id ? get_post_meta($form_id, 'fe_form_settings', true) : [];
+		$form_post_type = is_array($form_settings) && !empty($form_settings['fe_post_type']) ? $form_settings['fe_post_type'] : 'post';
+
+		return get_post_type($post_id) === $form_post_type;
+	}
+
+	/**
 	 * Getting edit links by id
 	 *
+	 * Posts created with a form keep using that form. Posts created elsewhere
+	 * (wp-admin, imports, other plugins) get the WordPress editor when the
+	 * current user can open it, otherwise the fallback front-end form.
+	 *
 	 * @param integer $post_id past id to get link.
-	 * @return string
+	 * @return string|false
 	 */
 	public static function get_post_edit_link($post_id)
 	{
-		if (empty($post_id)) {
+		$post_id = (int) $post_id;
+
+		if (!$post_id) {
 			return false;
 		}
 
-		$form_id = get_post_meta($post_id, 'BFE_the_post_edited_by', true);
+		$form_id = (int) get_post_meta($post_id, 'BFE_the_post_edited_by', true);
 
-		if (empty($form_id)) {
+		if ($form_id && get_post_type($form_id) === 'fe_post_form') {
+			$link = self::get_form_edit_link($post_id, $form_id);
+
+			// The form can no longer edit the post (deleted form, "Disable Editing"
+			// or no edit page). Editors can still open the post in WordPress.
+			if (!$link) {
+				$link = self::get_wordpress_edit_link($post_id);
+			}
+
+			return apply_filters('bfe_post_edit_link', $link, $post_id, $form_id);
+		}
+
+		$mode = self::get_foreign_post_edit_mode();
+
+		if ($mode === 'disabled') {
+			return apply_filters('bfe_post_edit_link', false, $post_id, 0);
+		}
+
+		if ($mode === 'wp_editor' || $mode === 'auto') {
+			$link = self::get_wordpress_edit_link($post_id);
+
+			if ($link || $mode === 'wp_editor') {
+				return apply_filters('bfe_post_edit_link', $link, $post_id, 0);
+			}
+		}
+
+		$form_id = self::get_foreign_post_form_id($post_id);
+
+		if (!$form_id) {
+			return apply_filters('bfe_post_edit_link', false, $post_id, 0);
+		}
+
+		$link = self::get_form_edit_link($post_id, $form_id);
+
+		return apply_filters('bfe_post_edit_link', $link, $post_id, $form_id);
+	}
+
+	/**
+	 * Front-end form link for a post, never the WordPress editor
+	 *
+	 * Used where the link is labelled "Edit in front editor": a post edited
+	 * with EditorJS should open the form, even for an administrator who would
+	 * get the WordPress editor from get_post_edit_link(). Posts created
+	 * outside the plugin have no such link when that editing is disabled.
+	 *
+	 * @param int $post_id
+	 * @return string|false
+	 */
+	public static function get_front_edit_link($post_id)
+	{
+		$post_id = (int) $post_id;
+
+		if (!$post_id) {
+			return false;
+		}
+
+		$form_id = (int) get_post_meta($post_id, 'BFE_the_post_edited_by', true);
+
+		if (!$form_id || get_post_type($form_id) !== 'fe_post_form') {
+			if (self::get_foreign_post_edit_mode() === 'disabled') {
+				return false;
+			}
+
+			$form_id = self::get_foreign_post_form_id($post_id);
+		}
+
+		return $form_id ? self::get_form_edit_link($post_id, $form_id) : false;
+	}
+
+	/**
+	 * Link of a form's edit page for a post
+	 *
+	 * @param int $post_id
+	 * @param int $form_id
+	 * @return string|false
+	 */
+	public static function get_form_edit_link($post_id, $form_id)
+	{
+		$post_id = (int) $post_id;
+		$form_id = (int) $form_id;
+
+		if (!$post_id || !$form_id || get_post_type($form_id) !== 'fe_post_form') {
 			return false;
 		}
 
 		$form_settings = get_post_meta($form_id, 'fe_form_settings', true);
 
-		if (empty($form_settings)) {
+		if (empty($form_settings) || !is_array($form_settings)) {
 			return false;
 		}
 
-		$post_created_from_page = get_post_meta($post_id, 'fus_post_created_from_page', true);
-		$link_mockup = '%s?post_id=%s';
-
-		$default_page_id = get_page_by_path('front-user-submit-form');
+		$default_page = get_page_by_path('front-user-submit-form');
+		$default_page_id = $default_page instanceof \WP_Post ? $default_page->ID : 0;
+		$edit_page_settings = $form_settings['post_edit_page'] ?? null;
 
 		// this mean that user did not set up yet this settings and for old users it will work
-		if (!isset($form_settings['post_edit_page']) && $default_page_id) {
-			return sprintf($link_mockup, get_permalink($default_page_id), $post_id);
+		if ($edit_page_settings === null) {
+			return $default_page_id ? self::build_edit_link($default_page_id, $post_id) : false;
 		}
-
-		$edit_page_settings = $form_settings['post_edit_page'];
 
 		if ($edit_page_settings === 'disable') {
 			return false;
 		}
 
 		if ($edit_page_settings === 'same_page') {
+			$post_created_from_page = (int) get_post_meta($post_id, 'fus_post_created_from_page', true);
+
 			if ($post_created_from_page) {
-				return sprintf($link_mockup, get_permalink($post_created_from_page), $post_id);
-			} else {
-				$edit_page_settings = $default_page_id;
+				$link = self::build_edit_link($post_created_from_page, $post_id);
+
+				if ($link) {
+					return $link;
+				}
 			}
+
+			// posts created outside the plugin have no page they were created from
+			return $default_page_id ? self::build_edit_link($default_page_id, $post_id) : false;
 		}
 
-		return sprintf($link_mockup, get_permalink($edit_page_settings), $post_id);
+		return self::build_edit_link((int) $edit_page_settings, $post_id);
 	}
 
 	/**
-	 * Get content of 
+	 * URL of the form page with ?post_id=
+	 *
+	 * @param int $page_id
+	 * @param int $post_id
+	 * @return string|false
+	 */
+	private static function build_edit_link($page_id, $post_id)
+	{
+		$page_url = get_permalink($page_id);
+
+		if (!$page_url) {
+			return false;
+		}
+
+		return add_query_arg('post_id', (int) $post_id, $page_url);
+	}
+
+	/**
+	 * WordPress editor link (Gutenberg or Classic, depending on the site)
+	 *
+	 * @param int $post_id
+	 * @return string|false
+	 */
+	public static function get_wordpress_edit_link($post_id)
+	{
+		$post_id = (int) $post_id;
+
+		if (!$post_id || !current_user_can('edit_post', $post_id)) {
+			return false;
+		}
+
+		$link = get_edit_post_link($post_id, 'raw');
+
+		return $link ? $link : false;
+	}
+
+	/**
+	 * How posts created outside the plugin are edited
+	 *
+	 * auto       WordPress editor for users who can open it, otherwise a form
+	 * wp_editor  WordPress editor only
+	 * front_form form only
+	 * disabled   no edit link
+	 *
+	 * @return string
+	 */
+	public static function get_foreign_post_edit_mode()
+	{
+		$mode = get_option('bfe_front_editor_foreign_post_edit', 'auto');
+		$modes = ['auto', 'wp_editor', 'front_form', 'disabled'];
+
+		return in_array($mode, $modes, true) ? $mode : 'auto';
+	}
+
+	/**
+	 * Form used for posts created outside the plugin
+	 *
+	 * @param int $post_id
+	 * @return int
+	 */
+	public static function get_foreign_post_form_id($post_id)
+	{
+		static $cache = [];
+
+		$post_id = (int) $post_id;
+
+		if (!$post_id) {
+			return 0;
+		}
+
+		$cache_key = get_current_blog_id() . ':' . $post_id;
+
+		if (array_key_exists($cache_key, $cache)) {
+			return $cache[$cache_key];
+		}
+
+		$form_id = 0;
+		$configured = get_option('bfe_front_editor_foreign_post_form', 'auto');
+
+		if ($configured !== 'auto') {
+			$form_id = (int) $configured;
+
+			if ($form_id && !self::is_form_suitable_for_post($form_id, $post_id)) {
+				$form_id = 0;
+			}
+		} else {
+			// EditorJS keeps blocks it cannot edit, other editors may simplify them:
+			// a form with EditorJS first, then any content editor, then any form
+			foreach (self::get_ranked_forms() as $candidate) {
+				if (self::is_form_suitable_for_post($candidate, $post_id)) {
+					$form_id = $candidate;
+					break;
+				}
+			}
+		}
+
+		$form_id = (int) apply_filters('bfe_post_edit_form_id', $form_id, $post_id);
+
+		if ($form_id && !self::is_form_suitable_for_post($form_id, $post_id)) {
+			$form_id = 0;
+		}
+
+		$cache[$cache_key] = $form_id;
+
+		return $form_id;
+	}
+
+	/**
+	 * Published forms, best first for posts created outside the plugin
+	 *
+	 * Forms with EditorJS (it keeps blocks it cannot edit), then forms with another
+	 * content editor, then the rest; in menu and date order. Cached until a post
+	 * changes, so a list of many posts reads the forms once.
+	 *
+	 * @return int[]
+	 */
+	private static function get_ranked_forms()
+	{
+		static $cache = [];
+
+		$key = get_current_blog_id() . ':' . wp_cache_get_last_changed('posts');
+
+		if (isset($cache[$key])) {
+			return $cache[$key];
+		}
+
+		$form_ids = get_posts([
+			'post_type'      => 'fe_post_form',
+			'post_status'    => 'publish',
+			'posts_per_page' => -1,
+			'fields'         => 'ids',
+			'orderby'        => ['menu_order' => 'ASC', 'date' => 'ASC'],
+		]);
+
+		$ranked = [];
+
+		foreach ($form_ids as $position => $form_id) {
+			$editor = self::form_content_editor_type($form_id);
+			$rank = $editor === 'post_content_editor_js' ? 2 : ($editor ? 1 : 0);
+			$ranked[] = ['id' => (int) $form_id, 'rank' => $rank, 'position' => $position];
+		}
+
+		usort($ranked, function ($a, $b) {
+			return $b['rank'] <=> $a['rank'] ?: $a['position'] <=> $b['position'];
+		});
+
+		$cache = [$key => array_column($ranked, 'id')];
+
+		return $cache[$key];
+	}
+
+	/**
+	 * Can this form edit this post: same post type, editing enabled, edit page exists
+	 *
+	 * @param int $form_id
+	 * @param int $post_id
+	 * @return bool
+	 */
+	private static function is_form_suitable_for_post($form_id, $post_id)
+	{
+		$form_id = (int) $form_id;
+		$post_id = (int) $post_id;
+
+		if (!$form_id || !$post_id || get_post_type($form_id) !== 'fe_post_form' || get_post_status($form_id) !== 'publish') {
+			return false;
+		}
+
+		$form_settings = get_post_meta($form_id, 'fe_form_settings', true);
+
+		if (empty($form_settings) || !is_array($form_settings)) {
+			return false;
+		}
+
+		$form_post_type = $form_settings['fe_post_type'] ?? 'post';
+
+		if ($form_post_type !== get_post_type($post_id)) {
+			return false;
+		}
+
+		// A foreign post has no page it was created from. "Same page" then means
+		// the default form page, which must really contain this form.
+		if (!self::form_has_edit_page($form_id)) {
+			return false;
+		}
+
+		return (bool) self::get_form_edit_link($post_id, $form_id);
+	}
+
+	/**
+	 * Does the page content contain the shortcode of this form
+	 *
+	 * @param string $content
+	 * @param int    $form_id
+	 * @return bool
+	 */
+	private static function page_contains_form($content, $form_id)
+	{
+		$id = preg_quote((string) $form_id, '/');
+		$shortcode = '/\[fe_form\b[^\]]*\bid\s*=\s*["\']?' . $id . '(?![0-9])["\']?[^\]]*\]/i';
+		$block = '/<!--\s+wp:bfe\/bfe-block\s+\{[^}]*"id"\s*:\s*"?' . $id . '(?![0-9])/';
+
+		return (bool) preg_match($shortcode, (string) $content) || (bool) preg_match($block, (string) $content);
+	}
+
+	/**
+	 * Does the form have a page a visitor can open to edit a post
+	 *
+	 * @param int $form_id
+	 * @return bool
+	 */
+	public static function form_has_edit_page($form_id)
+	{
+		$form_id = (int) $form_id;
+
+		if (!$form_id || get_post_type($form_id) !== 'fe_post_form') {
+			return false;
+		}
+
+		$form_settings = get_post_meta($form_id, 'fe_form_settings', true);
+
+		if (empty($form_settings) || !is_array($form_settings)) {
+			return false;
+		}
+
+		$edit_page = $form_settings['post_edit_page'] ?? null;
+
+		if ($edit_page === 'disable') {
+			return false;
+		}
+
+		if ($edit_page !== null && $edit_page !== 'same_page') {
+			// a page the admin picked: the form may be in a page builder or template
+			$page = get_post((int) $edit_page);
+
+			return $page instanceof \WP_Post && $page->post_status === 'publish';
+		}
+
+		// "Same page" has no page for a post made elsewhere: the default form page
+		// is used, and it must really show this form
+		$page = get_page_by_path('front-user-submit-form');
+
+		return $page instanceof \WP_Post
+			&& $page->post_status === 'publish'
+			&& self::page_contains_form($page->post_content, $form_id);
+	}
+
+	/**
+	 * Does the form have an editor field that saves to the post content
+	 *
+	 * @param int $form_id
+	 * @return bool
+	 */
+	public static function form_edits_post_content($form_id)
+	{
+		return self::form_content_editor_type($form_id) !== '';
+	}
+
+	/**
+	 * Type of the editor field that saves to the post content, '' when there is none
+	 *
+	 * @param int $form_id
+	 * @return string post_content_editor_js, tinymce, md_editor, textarea or ''
+	 */
+	public static function form_content_editor_type($form_id)
+	{
+		$fields = Form::get_form_fields($form_id);
+		$editors = ['post_content_editor_js', 'tinymce', 'md_editor', 'textarea'];
+
+		foreach ((array) $fields as $field) {
+			$type = $field['type'] ?? '';
+
+			if (!in_array($type, $editors, true)) {
+				continue;
+			}
+
+			if (($field['save_to'] ?? '') === 'post_content' || !empty($field['post_content'])) {
+				return $type;
+			}
+		}
+
+		return '';
+	}
+
+	/**
+	 * Inline style of the form buttons from the button color settings of the form
+	 *
+	 * The main button (Submit) gets the colors. The other buttons (Save Draft,
+	 * Add New, Preview) are outlined in the button color: they get it as the
+	 * --fus-button-accent variable, the stylesheet draws them (and their hover).
+	 * Only colors and a number of pixels are taken, so a setting cannot add
+	 * other CSS or break out of the style attribute.
+	 *
+	 * @param array  $form_settings
+	 * @param string $variant 'primary' or 'secondary'.
+	 * @return string CSS declarations, '' when the form has no button design
+	 */
+	public static function form_buttons_style($form_settings, $variant = 'primary')
+	{
+		$buttons = $form_settings['design']['buttons'] ?? [];
+
+		if (!is_array($buttons)) {
+			return '';
+		}
+
+		$background = self::css_color($buttons['background'] ?? '');
+		$text = self::css_color($buttons['color'] ?? '');
+		$css = [];
+
+		if ($variant === 'secondary') {
+			// a white or very light button color would draw a white outline: the text color is used then
+			$accent = $text !== '' && self::is_light_color($background) ? $text : $background;
+			if ($accent !== '') {
+				$css[] = '--fus-button-accent:' . $accent;
+			}
+		} else {
+			if ($background !== '') {
+				$css[] = 'background:' . $background;
+			}
+
+			if ($text !== '') {
+				$css[] = 'color:' . $text;
+			}
+
+			if (self::css_color($buttons['border'] ?? '') !== '') {
+				$css[] = 'border:1px solid ' . self::css_color($buttons['border']);
+			}
+		}
+
+		// 5 is the value the setting always had: it was saved with every form but never
+		// applied, so it keeps the rounding of the design; other values are applied
+		if (isset($buttons['border-radius']) && is_numeric($buttons['border-radius']) && (int) $buttons['border-radius'] !== self::DEFAULT_BUTTON_RADIUS) {
+			$css[] = sprintf('border-radius:%dpx', max(0, (int) $buttons['border-radius']));
+		}
+
+		return implode(';', $css);
+	}
+
+	/**
+	 * A color value from the settings, or '' when it is not a plain color
+	 *
+	 * @param mixed $value
+	 * @return string
+	 */
+	public static function css_color($value)
+	{
+		$value = trim((string) $value);
+		$pattern = '/^(#[0-9a-f]{3,8}|(rgb|hsl)a?\([0-9.,%\s\/deg]+\)|[a-z]{3,20})$/i';
+
+		return preg_match($pattern, $value) ? $value : '';
+	}
+
+	/**
+	 * Whether a hex color is so light that it does not show on white
+	 *
+	 * @param string $color
+	 * @return bool false for colors that are not hex
+	 */
+	public static function is_light_color($color)
+	{
+		if (strtolower($color) === 'white') {
+			return true;
+		}
+
+		if (!preg_match('/^#([0-9a-f]{3}|[0-9a-f]{6})$/i', $color, $match)) {
+			return false;
+		}
+
+		$hex = strlen($match[1]) === 3 ? preg_replace('/(.)/', '$1$1', $match[1]) : $match[1];
+		list($red, $green, $blue) = array_map('hexdec', str_split($hex, 2));
+		// relative luminance, sRGB
+		$channel = function ($value) {
+			$value /= 255;
+			return $value <= 0.03928 ? $value / 12.92 : pow(($value + 0.055) / 1.055, 2.4);
+		};
+		$luminance = 0.2126 * $channel($red) + 0.7152 * $channel($green) + 0.0722 * $channel($blue);
+
+		return $luminance > 0.8;
+	}
+
+	/**
+	 * Required fields of a form for the check in the browser
+	 *
+	 * The browser checks them all before the form is sent and shows every empty
+	 * one at once; the server checks them again, one at a time.
+	 *
+	 * @param array $fields_list form builder fields.
+	 * @return array[] type, name and error message of each required field
+	 */
+	public static function required_fields($fields_list)
+	{
+		$checked_types = ['post_title', 'text', 'number', 'date', 'textarea', 'tinymce', 'md_editor', 'post_content_editor_js', 'select', 'radio-group', 'checkbox-group', 'file', 'featured_image', 'google_map'];
+		$required = [];
+
+		foreach ((array) $fields_list as $field) {
+			$type = (string) ($field['type'] ?? '');
+			$is_known_type = in_array($type, $checked_types, true) || strpos($type, 'tax_') === 0;
+
+			if (!is_array($field) || empty($field['required']) || !$is_known_type) {
+				continue;
+			}
+
+			$label = trim(wp_strip_all_tags(html_entity_decode((string) ($field['label'] ?? ''), ENT_QUOTES, 'UTF-8')));
+			/* Translators: %s field label */
+			$message = $label !== '' ? sprintf(__('%s is required', 'front-editor'), $label) : __('This field is required', 'front-editor');
+
+			if (!empty($field['required_error_text'])) {
+				$message = (string) $field['required_error_text'];
+			}
+
+			$required[] = [
+				'type' => $type,
+				'name' => (string) ($field['name'] ?? ''),
+				'message' => wp_strip_all_tags($message),
+			];
+		}
+
+		return $required;
+	}
+
+	/**
+	 * Get content of
 	 * @param int $post_id
 	 * @return array|bool|string
 	 */

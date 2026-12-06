@@ -112,6 +112,8 @@
     input[type="tel"],
     input[type="number"],
     input[type="date"],
+    input[type="time"],
+    input[type="datetime-local"],
     input[type="password"],
     input[type="google_map"],
     textarea,
@@ -163,7 +165,7 @@
     .fus-post-title {
         position: relative;
 
-        input[type="fus_post_title"] {
+        input.fus_post_title {
             font-size: 1.25rem;
             font-weight: 600;
             padding: 1rem 0.75rem;
@@ -430,7 +432,9 @@
 
         // Date Field
         &.date-field {
-            input[type="date"] {
+            input[type="date"],
+            input[type="time"],
+            input[type="datetime-local"] {
                 position: relative;
 
                 &::-webkit-calendar-picker-indicator {
@@ -580,11 +584,17 @@
 
         .sub-header {
             display: flex;
+            flex-wrap: wrap;
             gap: 1rem;
             align-items: center;
             width: 100%;
 
-            button {
+            .editor-button {
+                white-space: nowrap;
+                // buttons and links (Add New, Preview) get the same font and height
+                box-sizing: border-box;
+                font-family: inherit;
+                line-height: 1.25;
                 background: var(--form-button-bg);
                 color: var(--form-button-text);
                 border: 1px solid var(--form-button-bg);
@@ -615,7 +625,9 @@
                     }
                 }
 
-                &.view-page {
+                // Add New and Preview are outlined
+                &.view-page,
+                &.fus-add-new {
                     background: transparent;
                     color: var(--form-border-focus);
                     border: 1px solid var(--form-border-focus);
@@ -627,6 +639,16 @@
                 }
             }
         }
+    }
+
+    // Buttons above the fields: the line and the space are below them
+    .fus-form-block-header.fus-form-buttons-top {
+        margin-top: 0;
+        margin-bottom: 2rem;
+        padding-top: 0;
+        padding-bottom: 2rem;
+        border-top: 0;
+        border-bottom: 2px solid var(--section-border);
     }
 
     // Messages
@@ -698,7 +720,7 @@
                 align-items: stretch;
                 gap: 0.75rem;
 
-                button {
+                .editor-button {
                     width: 100%;
                     text-align: center;
                 }
@@ -719,6 +741,8 @@
         input[type="tel"],
         input[type="number"],
         input[type="date"],
+        input[type="time"],
+        input[type="datetime-local"],
         input[type="password"],
         textarea,
         select {

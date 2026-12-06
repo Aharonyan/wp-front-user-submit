@@ -6,9 +6,9 @@
 #, fuzzy
 msgid ""
 msgstr ""
-"Project-Id-Version: Front User Submit | Front Editor 5.3.1\n"
+"Project-Id-Version: Front User Submit | Front Editor 5.4.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-19 11:17+0200\n"
+"POT-Creation-Date: 2026-12-06 23:27+0200\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -18,26 +18,27 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=INTEGER; plural=EXPRESSION;\n"
 
-#. translators: 1: plugin name, 3: trial length in days (argument 2 is not used)
-#: FrontUserSubmit.php:122
+#: FrontUserSubmit.php:138
 #, php-format
-msgid "How do you like %1$s so far? Test all premium features with a %3$d-day free trial."
+msgid ""
+"How do you like %1$s so far? Test all premium features with a %3$d-day free "
+"trial."
 msgstr ""
 
-#: FrontUserSubmit.php:124
+#: FrontUserSubmit.php:140
 msgctxt "exclamation"
 msgid "Hey"
 msgstr ""
 
-#: FrontUserSubmit.php:153 templates/user-admin.php:91
+#: FrontUserSubmit.php:169 templates/user-admin.php:91
 msgid "Are you sure you want to delete this post?"
 msgstr ""
 
-#: FrontUserSubmit.php:170 inc/Blocks.php:53 inc/MenuSettings.php:129
+#: FrontUserSubmit.php:188 inc/Blocks.php:55 inc/MenuSettings.php:134
 msgid "Edit in front editor"
 msgstr ""
 
-#: FrontUserSubmit.php:182 inc/PostFormsListTable.php:414
+#: FrontUserSubmit.php:200 inc/PostFormsListTable.php:414
 msgid "Edit"
 msgstr ""
 
@@ -59,19 +60,21 @@ msgstr ""
 msgid "Scheduled"
 msgstr ""
 
-#: inc/Blocks.php:52
+#: inc/Blocks.php:54
 msgid "Select Post Form"
 msgstr ""
 
-#: inc/Blocks.php:54 inc/MenuSettings.php:126
-msgid "This post created with the Front Editor plugin. Please edit it using Front Editor to not have issues with the plugin!"
+#: inc/Blocks.php:56 inc/MenuSettings.php:125
+msgid ""
+"This post created with the Front Editor plugin. Please edit it using Front "
+"Editor to not have issues with the plugin!"
 msgstr ""
 
-#: inc/Blocks.php:55 inc/Blocks.php:89
+#: inc/Blocks.php:57 inc/Blocks.php:91
 msgid "Choose form"
 msgstr ""
 
-#: inc/Blocks.php:56
+#: inc/Blocks.php:58
 msgid "Create new form"
 msgstr ""
 
@@ -79,81 +82,112 @@ msgstr ""
 msgid "Front Editor"
 msgstr ""
 
-#: inc/Editor.php:30 templates/admin/settings/form-settings-post-update.php:3
+#: inc/Editor.php:39 templates/admin/settings/form-settings-post-update.php:3
 msgid "Update"
 msgstr ""
 
-#: inc/Editor.php:31 templates/admin/settings/form-settings-post.php:13
+#: inc/Editor.php:40 templates/admin/settings/form-settings-post.php:13
 #: templates/user-admin.php:13
 msgid "Publish"
 msgstr ""
 
-#: inc/Editor.php:43 inc/Editor.php:47 inc/SavePost.php:433
-#: inc/SavePost.php:438
+#: inc/Editor.php:52 inc/Editor.php:56 inc/SavePost.php:450
+#: inc/SavePost.php:455
 msgid "The post you trying to edit is not exist, please create a new one"
 msgstr ""
 
-#: inc/Editor.php:81
+#: inc/Editor.php:64
+msgid ""
+"This form is for another post type. Open the post with a form for its post "
+"type or edit it in WordPress."
+msgstr ""
+
+#: inc/Editor.php:99
 msgid "Updating"
 msgstr ""
 
-#: inc/Editor.php:84
+#: inc/Editor.php:102
 msgid "Something goes wrong try later"
 msgstr ""
 
-#: inc/Editor.php:145 inc/UserAdmin.php:16
+#: inc/Editor.php:103
+msgid "Please fill in the required fields."
+msgstr ""
+
+#: inc/Editor.php:167 inc/UserAdmin.php:16
 msgid "This page is restricted. Please Login to view this page."
 msgstr ""
 
-#: inc/Editor.php:177 templates/admin/settings/form-settings-post-update.php:6
+#: inc/Editor.php:199 templates/admin/settings/form-settings-post-update.php:6
 msgid "You are not allowed to edit anymore."
 msgstr ""
 
-#: inc/Editor.php:186
+#: inc/Editor.php:208
 msgid "You are not allowed to edit"
 msgstr ""
 
-#: inc/EditorWidget.php:91 inc/MenuSettings.php:1091
+#. Translators: %s field label
+#. Translators: field label
+#. Translators: Filed is required
+#. Translators: Label is required
+#: inc/Editor.php:805 inc/Form.php:776 inc/fields/FileField.php:467
+#: inc/fields/FileField.php:510 inc/fields/TextareaField.php:158
+#, php-format
+msgid "%s is required"
+msgstr ""
+
+#: inc/Editor.php:805
+msgid "This field is required"
+msgstr ""
+
+#: inc/EditorWidget.php:95 inc/MenuSettings.php:1119
 msgid "Edit Current Post"
 msgstr ""
 
-#: inc/Form.php:224
+#: inc/Form.php:225
 msgid "This field value will be saved into post meta using this name."
 msgstr ""
 
-#: inc/Form.php:225
+#: inc/Form.php:226
 msgid "Help text will be shown under this field on the front end form."
 msgstr ""
 
-#: inc/Form.php:226
-msgid "Enable this option to save the field data directly to the post content.. Important: If multiple editors have this setting enabled, each new editor will overwrite the previous content in this field."
-msgstr ""
-
 #: inc/Form.php:227
-msgid "Enable this option to save the field data directly to the post content, excerpt or meta.. Important: If multiple editors have selected post content or excerpt, each new editor will overwrite the previous content in this field."
+msgid ""
+"Enable this option to save the field data directly to the post content.. "
+"Important: If multiple editors have this setting enabled, each new editor "
+"will overwrite the previous content in this field."
 msgstr ""
 
-#: inc/Form.php:235
+#: inc/Form.php:228
+msgid ""
+"Enable this option to save the field data directly to the post content, "
+"excerpt or meta.. Important: If multiple editors have selected post content "
+"or excerpt, each new editor will overwrite the previous content in this "
+"field."
+msgstr ""
+
+#: inc/Form.php:236
 msgid "Post Fields"
 msgstr ""
 
-#: inc/Form.php:239
+#: inc/Form.php:240
 msgid "Editors"
 msgstr ""
 
-#: inc/Form.php:243
+#: inc/Form.php:244
 msgid "Taxonomies"
 msgstr ""
 
-#: inc/Form.php:247
+#: inc/Form.php:248
 msgid "Custom Fields"
 msgstr ""
 
-#: inc/Form.php:255
+#: inc/Form.php:256
 msgid "You already have this field in the form"
 msgstr ""
 
-#: inc/Form.php:256 templates/admin/settings/form-payment-settings.php:17
+#: inc/Form.php:257 templates/admin/settings/form-payment-settings.php:17
 #: templates/admin/settings/form-payment-settings.php:38
 #: templates/admin/settings/form-payment-settings.php:52
 #: templates/admin/settings/form-payment-settings.php:66
@@ -162,109 +196,103 @@ msgstr ""
 msgid "Available in Pro version"
 msgstr ""
 
-#: inc/Form.php:257
+#: inc/Form.php:258
 msgid "Please upgrade to the Pro version to unlock all these awesome features"
 msgstr ""
 
-#: inc/Form.php:259 inc/ai/AiSettings.php:315
+#: inc/Form.php:260 inc/ai/AiSettings.php:315
 #: templates/admin/settings/form-ai-settings.php:83
 msgid "Get the Pro version"
 msgstr ""
 
-#: inc/Form.php:345
+#: inc/Form.php:346
 #, php-format
 msgid "%s (Copy)"
 msgstr ""
 
-#: inc/Form.php:448 templates/admin/post-form.php:49
+#: inc/Form.php:449 templates/admin/post-form.php:49
 msgid "Sample Form"
 msgstr ""
 
-#: inc/Form.php:456 inc/Form.php:476 inc/ai/AiAssistant.php:131
+#: inc/Form.php:457 inc/Form.php:477 inc/ai/AiAssistant.php:131
 msgid "Form not found"
 msgstr ""
 
-#: inc/Form.php:492 inc/fields/MdEditor.php:122
+#: inc/Form.php:493 inc/fields/MdEditor.php:122
 #: inc/fields/PostTitleField.php:55
 msgid "Oops"
 msgstr ""
 
-#: inc/Form.php:493
+#: inc/Form.php:494
 msgid "Form builder cannot be empty"
 msgstr ""
 
-#: inc/Form.php:519
+#: inc/Form.php:520
 msgid "Form Settings Saved"
 msgstr ""
 
-#: inc/Form.php:544 inc/ReviewNotice.php:125
+#: inc/Form.php:545 inc/ReviewNotice.php:125
 msgid "Sorry, you are not allowed to do that."
 msgstr ""
 
-#: inc/Form.php:555
+#: inc/Form.php:556
 msgid "post_id is empty."
 msgstr ""
 
-#: inc/Form.php:574
+#: inc/Form.php:575
 msgid "Loading"
 msgstr ""
 
-#: inc/Form.php:584 inc/Form.php:596
+#: inc/Form.php:585 inc/Form.php:597
 msgid "This is not a valid record."
 msgstr ""
 
-#: inc/Form.php:611
+#: inc/Form.php:612
 msgid "Form Settings Migrated"
 msgstr ""
 
-#: inc/Form.php:775 inc/fields/FileField.php:467 inc/fields/FileField.php:510
-#: inc/fields/TextareaField.php:158
-#, php-format
-msgid "%s is required"
-msgstr ""
-
-#: inc/Form.php:860 inc/Form.php:861
+#: inc/Form.php:861 inc/Form.php:862
 msgid "Post Form"
 msgstr ""
 
-#: inc/Form.php:862 inc/Form.php:863
+#: inc/Form.php:863 inc/Form.php:864
 msgid "Add Post Form"
 msgstr ""
 
-#: inc/Form.php:864
+#: inc/Form.php:865
 msgid "Edit Post Form"
 msgstr ""
 
-#: inc/Form.php:865
+#: inc/Form.php:866
 msgid "New Post Form"
 msgstr ""
 
-#: inc/Form.php:866
+#: inc/Form.php:867
 msgid "Watch Post Form"
 msgstr ""
 
-#: inc/Form.php:867
+#: inc/Form.php:868
 msgid "Search Post Form"
 msgstr ""
 
-#: inc/Form.php:868
+#: inc/Form.php:869
 msgid "Not Found"
 msgstr ""
 
-#: inc/Form.php:869
+#: inc/Form.php:870
 msgid "Not found in trash"
 msgstr ""
 
-#: inc/Form.php:871
+#: inc/Form.php:872
 msgid "All forms"
 msgstr ""
 
-#: inc/Form.php:1067 inc/WooIntegration.php:366 inc/WooIntegration.php:377
+#: inc/Form.php:1068 inc/WooIntegration.php:366 inc/WooIntegration.php:377
 #: inc/fields/PostTitleField.php:196
 msgid "Post Title"
 msgstr ""
 
-#: inc/Form.php:1068 templates/front-editor/post-title.php:3
+#: inc/Form.php:1069 templates/front-editor/post-title.php:3
 msgid "Add Title"
 msgstr ""
 
@@ -284,23 +312,23 @@ msgstr ""
 msgid "Minimum Style"
 msgstr ""
 
-#: inc/FormDesignPreview.php:54 inc/MenuSettings.php:335
-#: inc/MenuSettings.php:403
+#: inc/FormDesignPreview.php:54 inc/MenuSettings.php:363
+#: inc/MenuSettings.php:431
 msgid "Modern Minimal"
 msgstr ""
 
-#: inc/FormDesignPreview.php:59 inc/MenuSettings.php:340
-#: inc/MenuSettings.php:413
+#: inc/FormDesignPreview.php:59 inc/MenuSettings.php:368
+#: inc/MenuSettings.php:441
 msgid "Card/Panel Style"
 msgstr ""
 
-#: inc/FormDesignPreview.php:64 inc/MenuSettings.php:365
-#: inc/MenuSettings.php:418
+#: inc/FormDesignPreview.php:64 inc/MenuSettings.php:393
+#: inc/MenuSettings.php:446
 msgid "Corporate/Professional"
 msgstr ""
 
-#: inc/FormDesignPreview.php:69 inc/MenuSettings.php:360
-#: inc/MenuSettings.php:423
+#: inc/FormDesignPreview.php:69 inc/MenuSettings.php:388
+#: inc/MenuSettings.php:451
 msgid "Borderless/Flat"
 msgstr ""
 
@@ -316,64 +344,71 @@ msgstr ""
 msgid "FUS Form Data"
 msgstr ""
 
-#: inc/FormMetaBox.php:108
+#: inc/FormMetaBox.php:112
 #, php-format
-msgid "<div style=\"%s\">We recommend using the front form for post editing. <a href=\"%s\">Edit -></a></div>"
+msgid ""
+"<div style=\"%s\">We recommend using the front form for post editing. <a "
+"href=\"%s\">Edit -></a></div>"
 msgstr ""
 
-#: inc/FormMetaBox.php:146
+#: inc/FormMetaBox.php:120
+msgid "This post can no longer be edited with its form."
+msgstr ""
+
+#: inc/FormMetaBox.php:157
 msgid "Untitled Field"
 msgstr ""
 
-#: inc/LoginRegisterShortcode.php:68
+#: inc/LoginRegisterShortcode.php:71
 msgid "Processing..."
 msgstr ""
 
-#: inc/LoginRegisterShortcode.php:69
+#: inc/LoginRegisterShortcode.php:72
 msgid "An error occurred. Please try again."
 msgstr ""
 
-#: inc/LoginRegisterShortcode.php:70
+#: inc/LoginRegisterShortcode.php:73
 msgid "Network error. Please check your connection."
 msgstr ""
 
-#: inc/LoginRegisterShortcode.php:71
+#: inc/LoginRegisterShortcode.php:74
 msgid "Success!"
 msgstr ""
 
-#: inc/LoginRegisterShortcode.php:150
+#: inc/LoginRegisterShortcode.php:153
 msgid "User is logged in."
 msgstr ""
 
-#: inc/LoginRegisterShortcode.php:161 inc/LoginRegisterShortcode.php:182
+#: inc/LoginRegisterShortcode.php:164 inc/LoginRegisterShortcode.php:185
 msgid "Security error, please refresh page"
 msgstr ""
 
-#: inc/LoginRegisterShortcode.php:203 inc/LoginRegisterShortcode.php:292
+#: inc/LoginRegisterShortcode.php:206 inc/LoginRegisterShortcode.php:295
 msgid "<strong>ERROR</strong>: Empty username"
 msgstr ""
 
-#: inc/LoginRegisterShortcode.php:210
+#: inc/LoginRegisterShortcode.php:213
 msgid "<strong>ERROR</strong>: Empty password"
 msgstr ""
 
-#: inc/LoginRegisterShortcode.php:233
+#: inc/LoginRegisterShortcode.php:236
 msgid "Login successful"
 msgstr ""
 
-#: inc/LoginRegisterShortcode.php:285
+#: inc/LoginRegisterShortcode.php:288
 msgid "User registration is currently not allowed."
 msgstr ""
 
-#: inc/LoginRegisterShortcode.php:299
+#: inc/LoginRegisterShortcode.php:302
 msgid "<strong>ERROR</strong>: Empty email"
 msgstr ""
 
-#: inc/LoginRegisterShortcode.php:335
-msgid "Registration successful. Check your email for a link to set your password."
+#: inc/LoginRegisterShortcode.php:338
+msgid ""
+"Registration successful. Check your email for a link to set your password."
 msgstr ""
 
-#: inc/LoginRegisterShortcode.php:344
+#: inc/LoginRegisterShortcode.php:347
 msgid "Security error, please update page"
 msgstr ""
 
@@ -381,7 +416,7 @@ msgstr ""
 msgid "Buy pro version to use this functionality"
 msgstr ""
 
-#: inc/MenuSettings.php:26 inc/MenuSettings.php:1158
+#: inc/MenuSettings.php:26 inc/MenuSettings.php:1317
 #: templates/admin/settings/form-settings-post.php:32
 #: templates/admin/settings/form-settings-post.php:90
 #: templates/admin/settings/form-settings-post.php:118
@@ -415,385 +450,447 @@ msgstr ""
 msgid "Settings"
 msgstr ""
 
-#: inc/MenuSettings.php:139
+#: inc/MenuSettings.php:152
 msgid "Global settings"
 msgstr ""
 
-#: inc/MenuSettings.php:143
+#: inc/MenuSettings.php:156
 msgid "Edit Post button position in post"
 msgstr ""
 
-#: inc/MenuSettings.php:147
+#: inc/MenuSettings.php:160
 msgid "- Edit Button Text"
 msgstr ""
 
-#: inc/MenuSettings.php:151
+#: inc/MenuSettings.php:164
+msgid "Posts created outside the plugin"
+msgstr ""
+
+#: inc/MenuSettings.php:169
+msgid "Fallback form for those posts"
+msgstr ""
+
+#: inc/MenuSettings.php:174
 msgid "WordPress admin bar"
 msgstr ""
 
-#: inc/MenuSettings.php:155
+#: inc/MenuSettings.php:178
 msgid "Google Map API"
 msgstr ""
 
-#: inc/MenuSettings.php:188
+#: inc/MenuSettings.php:216
 msgid "Main Settings"
 msgstr ""
 
-#: inc/MenuSettings.php:189
+#: inc/MenuSettings.php:217
 msgid "Settings Page"
 msgstr ""
 
-#: inc/MenuSettings.php:195
+#: inc/MenuSettings.php:223
 msgid "Login & Registration Settings"
 msgstr ""
 
-#: inc/MenuSettings.php:196
+#: inc/MenuSettings.php:224
 msgid "Login & Registration Forms Shortcode Settings"
 msgstr ""
 
-#: inc/MenuSettings.php:202
+#: inc/MenuSettings.php:230
 msgid "User Admin"
 msgstr ""
 
-#: inc/MenuSettings.php:203
+#: inc/MenuSettings.php:231
 msgid "User Admin Shortcode Settings"
 msgstr ""
 
-#: inc/MenuSettings.php:209
+#: inc/MenuSettings.php:237
 msgid "Suggest Feature"
 msgstr ""
 
-#: inc/MenuSettings.php:210
+#: inc/MenuSettings.php:238
 msgid "Suggest a Feature Widget"
 msgstr ""
 
-#: inc/MenuSettings.php:255
+#: inc/MenuSettings.php:283
 msgid "Login Form Settings"
 msgstr ""
 
-#: inc/MenuSettings.php:256
+#: inc/MenuSettings.php:284
 msgid "Registration Form Settings"
 msgstr ""
 
-#: inc/MenuSettings.php:267
+#: inc/MenuSettings.php:295
 msgid "Form Design"
 msgstr ""
 
-#: inc/MenuSettings.php:278 inc/MenuSettings.php:303
+#: inc/MenuSettings.php:306 inc/MenuSettings.php:331
 #: templates/register-form.php:75
 msgid "Username"
 msgstr ""
 
-#: inc/MenuSettings.php:281 templates/login-form.php:64
+#: inc/MenuSettings.php:309 templates/login-form.php:64
 msgid "Password"
 msgstr ""
 
-#: inc/MenuSettings.php:284 inc/MenuSettings.php:309
+#: inc/MenuSettings.php:312 inc/MenuSettings.php:337
 msgid "Redirect"
 msgstr ""
 
-#: inc/MenuSettings.php:287 inc/MenuSettings.php:312
+#: inc/MenuSettings.php:315 inc/MenuSettings.php:340
 msgid "Button Text"
 msgstr ""
 
-#: inc/MenuSettings.php:290
+#: inc/MenuSettings.php:318
 msgid "Remember me"
 msgstr ""
 
-#: inc/MenuSettings.php:297
+#: inc/MenuSettings.php:325
 msgid "Show User Name Inputs"
 msgstr ""
 
-#: inc/MenuSettings.php:300
+#: inc/MenuSettings.php:328
 msgid "WebSite"
 msgstr ""
 
-#: inc/MenuSettings.php:306
+#: inc/MenuSettings.php:334
 msgid "Email"
 msgstr ""
 
-#: inc/MenuSettings.php:315
+#: inc/MenuSettings.php:343
 msgid "User Notification Email"
 msgstr ""
 
-#: inc/MenuSettings.php:318 inc/MenuSettings.php:540
+#: inc/MenuSettings.php:346 inc/MenuSettings.php:568
 msgid "Custom CSS"
 msgstr ""
 
-#: inc/MenuSettings.php:345
+#: inc/MenuSettings.php:373
 msgid "Split Screen"
 msgstr ""
 
-#: inc/MenuSettings.php:350
+#: inc/MenuSettings.php:378
 msgid "Gradient Background"
 msgstr ""
 
-#: inc/MenuSettings.php:355
+#: inc/MenuSettings.php:383
 msgid "Glassmorphism"
 msgstr ""
 
-#: inc/MenuSettings.php:370
+#: inc/MenuSettings.php:398
 msgid "Playful/Colorful"
 msgstr ""
 
-#: inc/MenuSettings.php:408
+#: inc/MenuSettings.php:436
 msgid "No Style"
 msgstr ""
 
-#: inc/MenuSettings.php:456
+#: inc/MenuSettings.php:484
 #, php-format
 msgid "Template not found: %s"
 msgstr ""
 
-#: inc/MenuSettings.php:477
+#: inc/MenuSettings.php:505
 msgid "User Admin Settings"
 msgstr ""
 
-#: inc/MenuSettings.php:490
+#: inc/MenuSettings.php:518
 msgid "Select Template"
 msgstr ""
 
-#: inc/MenuSettings.php:501
+#: inc/MenuSettings.php:529
 msgid "Allowed Post Types"
 msgstr ""
 
-#: inc/MenuSettings.php:510
+#: inc/MenuSettings.php:538
 msgid "Publish button"
 msgstr ""
 
-#: inc/MenuSettings.php:513
+#: inc/MenuSettings.php:541
 msgid "Pending button"
 msgstr ""
 
-#: inc/MenuSettings.php:516 templates/admin/settings/form-settings-post.php:85
+#: inc/MenuSettings.php:544 templates/admin/settings/form-settings-post.php:85
 msgid "Draft button"
 msgstr ""
 
-#: inc/MenuSettings.php:519
+#: inc/MenuSettings.php:547
 msgid "Logout button"
 msgstr ""
 
-#: inc/MenuSettings.php:522
+#: inc/MenuSettings.php:550
 msgid "Show all users posts link"
 msgstr ""
 
-#: inc/MenuSettings.php:525
+#: inc/MenuSettings.php:553
 msgid "Remove post icon"
 msgstr ""
 
-#: inc/MenuSettings.php:528
+#: inc/MenuSettings.php:556
 msgid "Pagination"
 msgstr ""
 
-#: inc/MenuSettings.php:534
+#: inc/MenuSettings.php:562
 msgid "No post found text"
 msgstr ""
 
-#: inc/MenuSettings.php:537
+#: inc/MenuSettings.php:565
 msgid "Front user admin settings without login "
 msgstr ""
 
-#: inc/MenuSettings.php:578
-msgid "Hold Ctrl (Cmd on Mac) to select multiple post types. Users will be able to manage these post types in the frontend admin panel."
+#: inc/MenuSettings.php:606
+msgid ""
+"Hold Ctrl (Cmd on Mac) to select multiple post types. Users will be able to "
+"manage these post types in the frontend admin panel."
 msgstr ""
 
-#: inc/MenuSettings.php:622
+#: inc/MenuSettings.php:650
 msgid "Short information"
 msgstr ""
 
-#: inc/MenuSettings.php:628
+#: inc/MenuSettings.php:656
 #, php-format
 msgid ""
 "If you have some ideas or questions please contact us. \n"
 "\t\t\t\tThe contact information you can find on our website %s"
 msgstr ""
 
-#. translators: You can buy pro version or find additional information.
-#: inc/MenuSettings.php:641
+#: inc/MenuSettings.php:669
 #, php-format
-msgid "You can buy pro version or find additional information <a href=\"%1$s\" target=\"_blank\">here</a> or write some ideas or report issues in %2$s"
+msgid ""
+"You can buy pro version or find additional information <a href=\"%1$s\" "
+"target=\"_blank\">here</a> or write some ideas or report issues in %2$s"
 msgstr ""
 
-#: inc/MenuSettings.php:656 inc/MenuSettings.php:676 inc/MenuSettings.php:944
-#: inc/MenuSettings.php:989 inc/MenuSettings.php:1009 inc/MenuSettings.php:1029
-#: inc/fields/FileField.php:374 inc/fields/PostTitleField.php:247
+#: inc/MenuSettings.php:684 inc/MenuSettings.php:704 inc/MenuSettings.php:972
+#: inc/MenuSettings.php:1017 inc/MenuSettings.php:1037
+#: inc/MenuSettings.php:1057 inc/fields/FileField.php:374
+#: inc/fields/PostTitleField.php:247
 msgid "Placeholder"
 msgstr ""
 
-#: inc/MenuSettings.php:659 inc/MenuSettings.php:679 inc/MenuSettings.php:727
-#: inc/MenuSettings.php:746 inc/MenuSettings.php:765 inc/MenuSettings.php:784
-#: inc/MenuSettings.php:803 inc/MenuSettings.php:822 inc/MenuSettings.php:947
-#: inc/MenuSettings.php:992 inc/MenuSettings.php:1012 inc/MenuSettings.php:1032
+#: inc/MenuSettings.php:687 inc/MenuSettings.php:707 inc/MenuSettings.php:755
+#: inc/MenuSettings.php:774 inc/MenuSettings.php:793 inc/MenuSettings.php:812
+#: inc/MenuSettings.php:831 inc/MenuSettings.php:850 inc/MenuSettings.php:975
+#: inc/MenuSettings.php:1020 inc/MenuSettings.php:1040
+#: inc/MenuSettings.php:1060
 msgid "Label"
 msgstr ""
 
-#: inc/MenuSettings.php:705 inc/MenuSettings.php:964
-#: inc/fields/EditorJsField.php:611
+#: inc/MenuSettings.php:733 inc/MenuSettings.php:992
+#: inc/fields/EditorJsField.php:760
 msgid "Link"
 msgstr ""
 
-#: inc/MenuSettings.php:745 inc/MenuSettings.php:764 inc/MenuSettings.php:783
-#: inc/MenuSettings.php:802 inc/MenuSettings.php:821 inc/MenuSettings.php:852
-#: inc/MenuSettings.php:868 inc/MenuSettings.php:1074
+#: inc/MenuSettings.php:773 inc/MenuSettings.php:792 inc/MenuSettings.php:811
+#: inc/MenuSettings.php:830 inc/MenuSettings.php:849 inc/MenuSettings.php:880
+#: inc/MenuSettings.php:896 inc/MenuSettings.php:1102
 msgid "Hide"
 msgstr ""
 
-#: inc/MenuSettings.php:815 templates/user-admin.php:18
+#: inc/MenuSettings.php:843 templates/user-admin.php:18
 msgid "Show all users posts"
 msgstr ""
 
-#: inc/MenuSettings.php:834
+#: inc/MenuSettings.php:862
 msgid "Activate Login Form"
 msgstr ""
 
-#: inc/MenuSettings.php:835
+#: inc/MenuSettings.php:863
 msgid "User Not Logged In message."
 msgstr ""
 
-#: inc/MenuSettings.php:869
+#: inc/MenuSettings.php:897
 msgid "Previous text"
 msgstr ""
 
-#: inc/MenuSettings.php:870
+#: inc/MenuSettings.php:898
 msgid "Previous"
 msgstr ""
 
-#: inc/MenuSettings.php:872
+#: inc/MenuSettings.php:900
 msgid "Next text"
 msgstr ""
 
-#: inc/MenuSettings.php:873
+#: inc/MenuSettings.php:901
 msgid "Next"
 msgstr ""
 
-#: inc/MenuSettings.php:889
+#: inc/MenuSettings.php:917
 msgid "Post count"
 msgstr ""
 
-#: inc/MenuSettings.php:906 inc/MenuSettings.php:907
+#: inc/MenuSettings.php:934 inc/MenuSettings.php:935
 msgid "No post found"
 msgstr ""
 
-#: inc/MenuSettings.php:917
+#: inc/MenuSettings.php:945
 msgid "CSS code to customize design"
 msgstr ""
 
-#: inc/MenuSettings.php:1068
+#: inc/MenuSettings.php:1096
 msgid "After Post Content"
 msgstr ""
 
-#: inc/MenuSettings.php:1069
+#: inc/MenuSettings.php:1097
 msgid "Before Post Content"
 msgstr ""
 
-#: inc/MenuSettings.php:1070
+#: inc/MenuSettings.php:1098
 msgid "Left bottom"
 msgstr ""
 
-#: inc/MenuSettings.php:1071
+#: inc/MenuSettings.php:1099
 msgid "Left top"
 msgstr ""
 
-#: inc/MenuSettings.php:1072
+#: inc/MenuSettings.php:1100
 msgid "Right bottom"
 msgstr ""
 
-#: inc/MenuSettings.php:1073
+#: inc/MenuSettings.php:1101
 msgid "Right top"
 msgstr ""
 
-#: inc/MenuSettings.php:1081
+#: inc/MenuSettings.php:1109
 msgid "Select Edit Post button position on created post"
 msgstr ""
 
-#: inc/MenuSettings.php:1096
+#: inc/MenuSettings.php:1124
 msgid "Add edit button text"
 msgstr ""
 
-#: inc/MenuSettings.php:1114
+#: inc/MenuSettings.php:1143
+msgid ""
+"Auto: WordPress editor if the user can open it, otherwise a front-end form"
+msgstr ""
+
+#: inc/MenuSettings.php:1144
+msgid "WordPress editor only (Gutenberg or Classic)"
+msgstr ""
+
+#: inc/MenuSettings.php:1145
+msgid "Front-end form only"
+msgstr ""
+
+#: inc/MenuSettings.php:1146
+msgid "Do not show an edit link"
+msgstr ""
+
+#: inc/MenuSettings.php:1163
+msgid ""
+"Posts created with a form keep their form. This setting is only for posts "
+"created in wp-admin, by an import or by another plugin."
+msgstr ""
+
+#: inc/MenuSettings.php:1206
+msgid "Auto: first suitable form for the post type"
+msgstr ""
+
+#: inc/MenuSettings.php:1218
+msgid "edits content"
+msgstr ""
+
+#: inc/MenuSettings.php:1219
+msgid "no content editor"
+msgstr ""
+
+#: inc/MenuSettings.php:1233
+msgid ""
+"Auto picks a published form for the same post type: first one with the "
+"EditorJS field (it keeps blocks it cannot edit), then one with another "
+"content editor. Only forms with a working edit page can be used."
+msgstr ""
+
+#: inc/MenuSettings.php:1273
 #, php-format
 msgid "You can check %1$s how to get Google Map API Key and how to set it up."
 msgstr ""
 
-#: inc/MenuSettings.php:1115
+#: inc/MenuSettings.php:1274
 msgid "here"
 msgstr ""
 
-#: inc/MenuSettings.php:1137
+#: inc/MenuSettings.php:1296
 #, php-format
-msgid "You can find information about getting a Yandex Maps API key %1$s here %2$s"
+msgid ""
+"You can find information about getting a Yandex Maps API key %1$s here %2$s"
 msgstr ""
 
-#: inc/MenuSettings.php:1157
+#: inc/MenuSettings.php:1316
 msgid "Default"
 msgstr ""
 
-#: inc/MenuSettings.php:1159
+#: inc/MenuSettings.php:1318
 msgid "Display only for logged in users"
 msgstr ""
 
-#: inc/MenuSettings.php:1160
+#: inc/MenuSettings.php:1319
 msgid "Disable for all"
 msgstr ""
 
-#: inc/MenuSettings.php:1161
+#: inc/MenuSettings.php:1320
 msgid "Disable for all but admin"
 msgstr ""
 
-#: inc/MenuSettings.php:1224
+#: inc/MenuSettings.php:1383
 msgid "Features.Vote Integration"
 msgstr ""
 
-#: inc/MenuSettings.php:1237
+#: inc/MenuSettings.php:1396
 msgid "Features.Vote Slug"
 msgstr ""
 
-#: inc/MenuSettings.php:1246
+#: inc/MenuSettings.php:1405
 msgid "Color Mode"
 msgstr ""
 
-#: inc/MenuSettings.php:1255
+#: inc/MenuSettings.php:1414
 msgid "Pass User Data"
 msgstr ""
 
-#: inc/MenuSettings.php:1268
-msgid "Configure the \"Suggest a Feature\" popup widget from Features.Vote. Users can submit feature requests directly from your site."
+#: inc/MenuSettings.php:1427
+msgid ""
+"Configure the \"Suggest a Feature\" popup widget from Features.Vote. Users "
+"can submit feature requests directly from your site."
 msgstr ""
 
-#: inc/MenuSettings.php:1272
+#: inc/MenuSettings.php:1431
 msgid "✨ Open Widget Preview"
 msgstr ""
 
-#: inc/MenuSettings.php:1273
+#: inc/MenuSettings.php:1432
 msgid "Click to preview the widget with your current settings."
 msgstr ""
 
-#: inc/MenuSettings.php:1276
+#: inc/MenuSettings.php:1435
 msgid "Enter your Features.Vote slug below to enable the widget preview."
 msgstr ""
 
-#: inc/MenuSettings.php:1290
+#: inc/MenuSettings.php:1449
 msgid "your-project-slug"
 msgstr ""
 
-#: inc/MenuSettings.php:1292
-msgid "Your Features.Vote project slug (e.g. \"my-app\"). Find it in your Features.Vote dashboard."
+#: inc/MenuSettings.php:1451
+msgid ""
+"Your Features.Vote project slug (e.g. \"my-app\"). Find it in your "
+"Features.Vote dashboard."
 msgstr ""
 
-#: inc/MenuSettings.php:1299
+#: inc/MenuSettings.php:1458
 msgid "Light"
 msgstr ""
 
-#: inc/MenuSettings.php:1299
+#: inc/MenuSettings.php:1458
 msgid "Dark"
 msgstr ""
 
-#: inc/MenuSettings.php:1317
+#: inc/MenuSettings.php:1476
 msgid "Pass the logged-in user's name, email, and ID to the widget"
 msgstr ""
 
-#: inc/MenuSettings.php:1319
-msgid "When enabled, the current user's details are pre-filled in the feature request form."
+#: inc/MenuSettings.php:1478
+msgid ""
+"When enabled, the current user's details are pre-filled in the feature "
+"request form."
 msgstr ""
 
 #: inc/PostFormsListTable.php:45
@@ -838,7 +935,8 @@ msgstr ""
 msgid "Guest Post"
 msgstr ""
 
-#: inc/PostFormsListTable.php:322 templates/admin/post-form.php:52
+#: inc/PostFormsListTable.php:322 inc/fields/EditorJsBlocks.php:440
+#: templates/admin/post-form.php:52
 msgid "Shortcode"
 msgstr ""
 
@@ -858,48 +956,52 @@ msgstr ""
 msgid "Unknown choice."
 msgstr ""
 
-#: inc/SavePost.php:143
+#: inc/SavePost.php:160
 msgid "Too many uploads, please try again later."
 msgstr ""
 
-#: inc/SavePost.php:246 inc/SavePost.php:293 inc/SavePost.php:670
+#: inc/SavePost.php:263 inc/SavePost.php:310 inc/SavePost.php:732
 msgid "Image type is not supported, please select another image"
 msgstr ""
 
-#: inc/SavePost.php:361
+#: inc/SavePost.php:378
 msgid "We can not find file"
 msgstr ""
 
-#: inc/SavePost.php:364 inc/fields/FileField.php:243
+#: inc/SavePost.php:381 inc/fields/FileField.php:243
 msgid "File is too large"
 msgstr ""
 
-#: inc/SavePost.php:388 inc/fields/FileField.php:238
+#: inc/SavePost.php:405 inc/fields/FileField.php:238
 msgid "Error during upload"
 msgstr ""
 
-#: inc/SavePost.php:502
+#: inc/SavePost.php:461
+msgid "This form is for another post type and cannot edit this post."
+msgstr ""
+
+#: inc/SavePost.php:539
 msgid "This post is in the trash and cannot be edited."
 msgstr ""
 
-#: inc/SavePost.php:526
+#: inc/SavePost.php:563
 msgid "Post updated"
 msgstr ""
 
-#: inc/SavePost.php:527 templates/admin/settings/form-settings-post.php:4
+#: inc/SavePost.php:564 templates/admin/settings/form-settings-post.php:4
 msgid "New post created"
 msgstr ""
 
-#: inc/SavePost.php:581
+#: inc/SavePost.php:643
 msgid "No post created."
 msgstr ""
 
-#: inc/UploadSecurity.php:159 inc/fields/FileField.php:129
+#: inc/UploadSecurity.php:171 inc/fields/FileField.php:129
 #: inc/fields/FileField.php:234 inc/fields/FileField.php:346
 msgid "File is not exist"
 msgstr ""
 
-#: inc/UploadSecurity.php:166 inc/UploadSecurity.php:170
+#: inc/UploadSecurity.php:178 inc/UploadSecurity.php:182
 msgid "Sorry, this file type is not permitted."
 msgstr ""
 
@@ -908,7 +1010,9 @@ msgid "Failed to add product to cart"
 msgstr ""
 
 #: inc/WooIntegration.php:193
-msgid "It looks like you're trying to pay for this post, but the product does not exist. Please contact support for assistance."
+msgid ""
+"It looks like you're trying to pay for this post, but the product does not "
+"exist. Please contact support for assistance."
 msgstr ""
 
 #: inc/WooIntegration.php:288
@@ -1100,7 +1204,9 @@ msgid "Generate form with AI"
 msgstr ""
 
 #: inc/ai/AiFormGenerator.php:55
-msgid "E.g. A form to submit a recipe: title, photo, ingredients, cooking time, difficulty (easy/medium/hard) and step by step instructions."
+msgid ""
+"E.g. A form to submit a recipe: title, photo, ingredients, cooking time, "
+"difficulty (easy/medium/hard) and step by step instructions."
 msgstr ""
 
 #: inc/ai/AiFormGenerator.php:56
@@ -1128,7 +1234,8 @@ msgid "No field types available"
 msgstr ""
 
 #: inc/ai/AiFormGenerator.php:93
-msgid "AI did not return any usable fields, try to describe the form differently"
+msgid ""
+"AI did not return any usable fields, try to describe the form differently"
 msgstr ""
 
 #: inc/ai/AiModeration__premium_only.php:187
@@ -1164,7 +1271,9 @@ msgid "Pro AI Features"
 msgstr ""
 
 #: inc/ai/AiSettings.php:180
-msgid "Choose the AI provider and add your own API key. Requests are sent from your server, the key is never shown to site visitors."
+msgid ""
+"Choose the AI provider and add your own API key. Requests are sent from your "
+"server, the key is never shown to site visitors."
 msgstr ""
 
 #: inc/ai/AiSettings.php:184
@@ -1197,7 +1306,9 @@ msgid "API base URL"
 msgstr ""
 
 #: inc/ai/AiSettings.php:229
-msgid "Any OpenAI compatible API: OpenRouter, Groq, Together, local Ollama (http://localhost:11434/v1)…"
+msgid ""
+"Any OpenAI compatible API: OpenRouter, Groq, Together, local Ollama (http://"
+"localhost:11434/v1)…"
 msgstr ""
 
 #: inc/ai/AiSettings.php:234
@@ -1239,15 +1350,22 @@ msgid "Leave empty to use %s."
 msgstr ""
 
 #: inc/ai/AiSettings.php:275
-msgid "Adds an \"✨ AI\" button to the title, textarea and editor fields of your front-end forms: write from a prompt, improve, fix grammar, shorten or expand text."
+msgid ""
+"Adds an \"✨ AI\" button to the title, textarea and editor fields of your "
+"front-end forms: write from a prompt, improve, fix grammar, shorten or "
+"expand text."
 msgstr ""
 
 #: inc/ai/AiSettings.php:276
-msgid "AI is off in every form by default. Turn it on per form: Post Forms → edit form → Settings → ✨ AI."
+msgid ""
+"AI is off in every form by default. Turn it on per form: Post Forms → edit "
+"form → Settings → ✨ AI."
 msgstr ""
 
 #: inc/ai/AiSettings.php:277
-msgid "Use the \"✨ Generate with AI\" button in the form builder to create forms from a description."
+msgid ""
+"Use the \"✨ Generate with AI\" button in the form builder to create forms "
+"from a description."
 msgstr ""
 
 #: inc/ai/AiSettings.php:282
@@ -1271,7 +1389,8 @@ msgid "Everyone, including guests"
 msgstr ""
 
 #: inc/ai/AiSettings.php:291
-msgid "Requests are paid from your API key, so guest access is not recommended."
+msgid ""
+"Requests are paid from your API key, so guest access is not recommended."
 msgstr ""
 
 #: inc/ai/AiSettings.php:295
@@ -1279,11 +1398,15 @@ msgid "Daily limit per user"
 msgstr ""
 
 #: inc/ai/AiSettings.php:298
-msgid "Maximum AI requests per user (or IP for guests) per day. 0 = unlimited. Administrators and editors are not limited."
+msgid ""
+"Maximum AI requests per user (or IP for guests) per day. 0 = unlimited. "
+"Administrators and editors are not limited."
 msgstr ""
 
 #: inc/ai/AiSettings.php:313 templates/admin/settings/form-ai-settings.php:82
-msgid "Translation and tone change in the assistant, post moderation and automatic excerpt, tags and SEO description are available in the Pro version."
+msgid ""
+"Translation and tone change in the assistant, post moderation and automatic "
+"excerpt, tags and SEO description are available in the Pro version."
 msgstr ""
 
 #: inc/ai/AiSettings.php:323 templates/admin/settings/form-ai-settings.php:23
@@ -1291,7 +1414,8 @@ msgid "AI moderation"
 msgstr ""
 
 #: inc/ai/AiSettings.php:327
-msgid "Check submitted posts for spam, abuse and unsafe content before publishing"
+msgid ""
+"Check submitted posts for spam, abuse and unsafe content before publishing"
 msgstr ""
 
 #: inc/ai/AiSettings.php:329
@@ -1303,11 +1427,14 @@ msgid "Pending review"
 msgstr ""
 
 #: inc/ai/AiSettings.php:335
-msgid "Extra rules, e.g. \"No links to other shops. Only posts about gardening.\""
+msgid ""
+"Extra rules, e.g. \"No links to other shops. Only posts about gardening.\""
 msgstr ""
 
 #: inc/ai/AiSettings.php:338
-msgid "Administrators and editors are not moderated. If the AI provider is unavailable, posts are saved as usual."
+msgid ""
+"Administrators and editors are not moderated. If the AI provider is "
+"unavailable, posts are saved as usual."
 msgstr ""
 
 #: inc/ai/AiSettings.php:342
@@ -1351,11 +1478,15 @@ msgid "Description"
 msgstr ""
 
 #: inc/fields/ActionHook.php:58
-msgid "Enter the name of your custom action hook. This will be called when form is rendered."
+msgid ""
+"Enter the name of your custom action hook. This will be called when form is "
+"rendered."
 msgstr ""
 
 #: inc/fields/ActionHook.php:59
-msgid "Add a description to help other developers understand the purpose of this hook."
+msgid ""
+"Add a description to help other developers understand the purpose of this "
+"hook."
 msgstr ""
 
 #: inc/fields/ButtonField.php:43
@@ -1363,11 +1494,11 @@ msgid "Button Field"
 msgstr ""
 
 #: inc/fields/CheckboxGroupField.php:61 inc/fields/DateField.php:113
-#: inc/fields/EditorJsField.php:366 inc/fields/GoogleMapField.php:101
+#: inc/fields/EditorJsField.php:465 inc/fields/GoogleMapField.php:101
 #: inc/fields/MdEditor.php:186 inc/fields/NumberField.php:110
 #: inc/fields/PostTitleField.php:258 inc/fields/RadioGroupField.php:90
 #: inc/fields/SelectField.php:98 inc/fields/TaxonomiesFields.php:119
-#: inc/fields/TextField.php:85 inc/fields/TinyMCE.php:71
+#: inc/fields/TextField.php:85 inc/fields/TinyMCE.php:96
 msgid "Required error text"
 msgstr ""
 
@@ -1398,129 +1529,162 @@ msgstr ""
 #: inc/fields/DateField.php:114 inc/fields/GoogleMapField.php:102
 #: inc/fields/MdEditor.php:187 inc/fields/NumberField.php:111
 #: inc/fields/PostTitleField.php:259 inc/fields/TextField.php:86
-#: inc/fields/TinyMCE.php:72
+#: inc/fields/TinyMCE.php:97
 msgid "Not correct content"
 msgstr ""
 
-#: inc/fields/EditorJsField.php:71
-msgid "Please add content to EditorJS"
+#: inc/fields/EditorJsBlocks.php:423 inc/fields/EditorJsBlocks.php:449
+#: inc/fields/EditorJsBlocks.php:569 inc/fields/EditorJsBlocks.php:573
+#: inc/fields/EditorJsBlocks.php:855
+msgid "HTML"
 msgstr ""
 
-#: inc/fields/EditorJsField.php:513
-msgid "Add content"
-msgstr ""
-
-#: inc/fields/EditorJsField.php:584
-msgid "Click to tune"
-msgstr ""
-
-#: inc/fields/EditorJsField.php:585
-msgid "or drag to move"
-msgstr ""
-
-#: inc/fields/EditorJsField.php:590
-msgid "Convert to"
-msgstr ""
-
-#: inc/fields/EditorJsField.php:596
-msgid "Add"
-msgstr ""
-
-#: inc/fields/EditorJsField.php:601
-msgid "Text"
-msgstr ""
-
-#: inc/fields/EditorJsField.php:602
-msgid "Heading"
-msgstr ""
-
-#: inc/fields/EditorJsField.php:603
-msgid "List"
-msgstr ""
-
-#: inc/fields/EditorJsField.php:604
-msgid "Warning"
-msgstr ""
-
-#: inc/fields/EditorJsField.php:605
-msgid "Checklist"
-msgstr ""
-
-#: inc/fields/EditorJsField.php:606
-msgid "Quote"
-msgstr ""
-
-#: inc/fields/EditorJsField.php:607
-msgid "Code"
-msgstr ""
-
-#: inc/fields/EditorJsField.php:608
-msgid "Delimiter"
-msgstr ""
-
-#: inc/fields/EditorJsField.php:609
-msgid "Raw HTML"
-msgstr ""
-
-#: inc/fields/EditorJsField.php:610
-msgid "Table"
-msgstr ""
-
-#: inc/fields/EditorJsField.php:612
-msgid "Marker"
-msgstr ""
-
-#: inc/fields/EditorJsField.php:613
-msgid "Bold"
-msgstr ""
-
-#: inc/fields/EditorJsField.php:614
-msgid "Italic"
-msgstr ""
-
-#: inc/fields/EditorJsField.php:615
-msgid "InlineCode"
-msgstr ""
-
-#: inc/fields/EditorJsField.php:616
-msgid "Image & Gallery"
-msgstr ""
-
-#: inc/fields/EditorJsField.php:617
+#: inc/fields/EditorJsBlocks.php:847 inc/fields/EditorJsBlocks.php:848
+#: inc/fields/EditorJsField.php:766
 msgid "Image"
 msgstr ""
 
-#: inc/fields/EditorJsField.php:621
+#: inc/fields/EditorJsBlocks.php:849 inc/fields/EditorJsField.php:759
+msgid "Table"
+msgstr ""
+
+#: inc/fields/EditorJsBlocks.php:850 inc/fields/EditorJsField.php:755
+msgid "Quote"
+msgstr ""
+
+#: inc/fields/EditorJsBlocks.php:851
+msgid "Embed"
+msgstr ""
+
+#: inc/fields/EditorJsBlocks.php:852 inc/fields/EditorJsField.php:756
+msgid "Code"
+msgstr ""
+
+#: inc/fields/EditorJsField.php:104
+msgid ""
+"The post was changed after you opened it. Reload the page and make your "
+"changes again."
+msgstr ""
+
+#: inc/fields/EditorJsField.php:113
+msgid ""
+"This post has a WordPress block you may not save (for example an embed or a "
+"style). Delete that block here, or ask an editor to change the post in "
+"WordPress."
+msgstr ""
+
+#: inc/fields/EditorJsField.php:160
+msgid "Please add content to EditorJS"
+msgstr ""
+
+#: inc/fields/EditorJsField.php:662
+msgid "Add content"
+msgstr ""
+
+#: inc/fields/EditorJsField.php:733
+msgid "Click to tune"
+msgstr ""
+
+#: inc/fields/EditorJsField.php:734
+msgid "or drag to move"
+msgstr ""
+
+#: inc/fields/EditorJsField.php:739
+msgid "Convert to"
+msgstr ""
+
+#: inc/fields/EditorJsField.php:745
+msgid "Add"
+msgstr ""
+
+#: inc/fields/EditorJsField.php:750
+msgid "Text"
+msgstr ""
+
+#: inc/fields/EditorJsField.php:751
+msgid "Heading"
+msgstr ""
+
+#: inc/fields/EditorJsField.php:752
+msgid "List"
+msgstr ""
+
+#: inc/fields/EditorJsField.php:753
+msgid "Warning"
+msgstr ""
+
+#: inc/fields/EditorJsField.php:754
+msgid "Checklist"
+msgstr ""
+
+#: inc/fields/EditorJsField.php:757
+msgid "Delimiter"
+msgstr ""
+
+#: inc/fields/EditorJsField.php:758
+msgid "Raw HTML"
+msgstr ""
+
+#: inc/fields/EditorJsField.php:761
+msgid "Marker"
+msgstr ""
+
+#: inc/fields/EditorJsField.php:762
+msgid "Bold"
+msgstr ""
+
+#: inc/fields/EditorJsField.php:763
+msgid "Italic"
+msgstr ""
+
+#: inc/fields/EditorJsField.php:764
+msgid "InlineCode"
+msgstr ""
+
+#: inc/fields/EditorJsField.php:765
+msgid "Image & Gallery"
+msgstr ""
+
+#: inc/fields/EditorJsField.php:770
 msgid "Title"
 msgstr ""
 
-#: inc/fields/EditorJsField.php:622
+#: inc/fields/EditorJsField.php:771
 #: templates/admin/settings/form-notification-settings.php:44
 msgid "Message"
 msgstr ""
 
-#: inc/fields/EditorJsField.php:625
+#: inc/fields/EditorJsField.php:774
 msgid "Add a link"
 msgstr ""
 
-#: inc/fields/EditorJsField.php:628
+#: inc/fields/EditorJsField.php:777
 msgid "The block can not be displayed correctly."
 msgstr ""
 
-#: inc/fields/EditorJsField.php:633
+#: inc/fields/EditorJsField.php:782
 msgid "Delete"
 msgstr ""
 
-#: inc/fields/EditorJsField.php:636
+#: inc/fields/EditorJsField.php:785
 msgid "Move up"
 msgstr ""
 
-#: inc/fields/EditorJsField.php:639
+#: inc/fields/EditorJsField.php:788
 msgid "Move down"
 msgstr ""
 
-#: inc/fields/EditorJsField.php:645
+#: inc/fields/EditorJsField.php:794
 msgid "Start writing or enter Tab to choose a block"
+msgstr ""
+
+#: inc/fields/EditorJsField.php:798
+msgid "WordPress block"
+msgstr ""
+
+#: inc/fields/EditorJsField.php:799
+msgid ""
+"Kept as it is. You can move or delete it; change its content in WordPress."
 msgstr ""
 
 #: inc/fields/FileField.php:134
@@ -1659,10 +1823,12 @@ msgstr ""
 msgid "Label size exceeded"
 msgstr ""
 
-#. translators: The accept attribute takes as its value a comma-separated list of one or more file types.
 #: inc/fields/FileField.php:416
 #, php-format
-msgid "The accept attribute takes as its value a comma-separated list of one or more file types, <a href='%s' target='_blank'>or unique file type specifiers</a>, describing which file types to allow."
+msgid ""
+"The accept attribute takes as its value a comma-separated list of one or "
+"more file types, <a href='%s' target='_blank'>or unique file type "
+"specifiers</a>, describing which file types to allow."
 msgstr ""
 
 #: inc/fields/FileField.php:418
@@ -1713,7 +1879,9 @@ msgid "Error Message"
 msgstr ""
 
 #: inc/fields/GoogleRecaptcha.php:114
-msgid "Check the list of languages <a href=\"https://developers.google.com/recaptcha/docs/language\" target=\"_blank\">here</a>"
+msgid ""
+"Check the list of languages <a href=\"https://developers.google.com/"
+"recaptcha/docs/language\" target=\"_blank\">here</a>"
 msgstr ""
 
 #: inc/fields/HeaderField.php:37
@@ -1724,7 +1892,7 @@ msgstr ""
 msgid "Hidden Field"
 msgstr ""
 
-#: inc/fields/MdEditor.php:61 inc/fields/TinyMCE.php:199
+#: inc/fields/MdEditor.php:61 inc/fields/TinyMCE.php:224
 msgid "Please add editor field"
 msgstr ""
 
@@ -1781,7 +1949,9 @@ msgid "Generate title"
 msgstr ""
 
 #: inc/fields/PostTitleField.php:262
-msgid "Generate title using params: [{taxonomy_name}] [{field name}] <br> Example: Post [category] [text-1695547664968] <br> If empty will not work"
+msgid ""
+"Generate title using params: [{taxonomy_name}] [{field name}] <br> Example: "
+"Post [category] [text-1695547664968] <br> If empty will not work"
 msgstr ""
 
 #: inc/fields/PostTitleField.php:263
@@ -1792,7 +1962,7 @@ msgstr ""
 msgid "Please add radio field"
 msgstr ""
 
-#: inc/fields/SelectField.php:51 inc/fields/TaxonomiesFields.php:197
+#: inc/fields/SelectField.php:51 inc/fields/TaxonomiesFields.php:202
 #, php-format
 msgid "The %s selection is required"
 msgstr ""
@@ -1851,7 +2021,9 @@ msgstr ""
 
 #: inc/fields/TaxonomiesFields.php:147
 #, php-format
-msgid "You can specify a comma-separated term IDs that need to be included. Check the tutorial to find the term ID using this %s"
+msgid ""
+"You can specify a comma-separated term IDs that need to be included. Check "
+"the tutorial to find the term ID using this %s"
 msgstr ""
 
 #: inc/fields/TextField.php:51
@@ -1862,27 +2034,27 @@ msgstr ""
 msgid "Type"
 msgstr ""
 
-#: inc/fields/TinyMCE.php:57
+#: inc/fields/TinyMCE.php:82
 msgid "Media Support"
 msgstr ""
 
-#: inc/fields/TinyMCE.php:62
+#: inc/fields/TinyMCE.php:87
 msgid "Teeny"
 msgstr ""
 
-#: inc/fields/TinyMCE.php:67
+#: inc/fields/TinyMCE.php:92
 msgid "Drag & Drop"
 msgstr ""
 
-#: inc/fields/TinyMCE.php:110
+#: inc/fields/TinyMCE.php:135
 msgid "Whether to display media insert/upload buttons"
 msgstr ""
 
-#: inc/fields/TinyMCE.php:111
+#: inc/fields/TinyMCE.php:136
 msgid "Whether to output the minimal editor configuration"
 msgstr ""
 
-#: inc/fields/TinyMCE.php:112
+#: inc/fields/TinyMCE.php:137
 msgid "Enable Drag & Drop Upload Support"
 msgstr ""
 
@@ -1911,19 +2083,29 @@ msgid "Size"
 msgstr ""
 
 #: inc/fields/Turnstile.php:129
-msgid "Create a widget in the Cloudflare dashboard (Turnstile) to get the keys. Turnstile is free: <a href=\"https://dash.cloudflare.com/?to=/:account/turnstile\" target=\"_blank\">Cloudflare Turnstile</a>"
+msgid ""
+"Create a widget in the Cloudflare dashboard (Turnstile) to get the keys. "
+"Turnstile is free: <a href=\"https://dash.cloudflare.com/?to=/:account/"
+"turnstile\" target=\"_blank\">Cloudflare Turnstile</a>"
 msgstr ""
 
 #: inc/fields/Turnstile.php:132
-msgid "Language code like \"de\" or \"auto\" for the visitor language. <a href=\"https://developers.cloudflare.com/turnstile/reference/supported-languages/\" target=\"_blank\">Supported languages</a>"
+msgid ""
+"Language code like \"de\" or \"auto\" for the visitor language. <a "
+"href=\"https://developers.cloudflare.com/turnstile/reference/supported-"
+"languages/\" target=\"_blank\">Supported languages</a>"
 msgstr ""
 
 #: inc/fields/Turnstile.php:160
-msgid "Cloudflare Turnstile: add the site key and the secret key in the field settings."
+msgid ""
+"Cloudflare Turnstile: add the site key and the secret key in the field "
+"settings."
 msgstr ""
 
 #: inc/fields/hCaptcha.php:119
-msgid "Check the list of languages <a href=\"https://docs.hcaptcha.com/languages\" target=\"_blank\">here</a>"
+msgid ""
+"Check the list of languages <a href=\"https://docs.hcaptcha.com/languages\" "
+"target=\"_blank\">here</a>"
 msgstr ""
 
 #: inc/shortcodes/FUSGoogleMapsShortcode.php:33
@@ -1947,7 +2129,9 @@ msgid "🎨 Unlock All Form Designs"
 msgstr ""
 
 #: templates/admin/design-selector.php:81
-msgid "Get access to all professional form designs with the Pro version. Perfect for matching your brand and increasing conversions."
+msgid ""
+"Get access to all professional form designs with the Pro version. Perfect "
+"for matching your brand and increasing conversions."
 msgstr ""
 
 #: templates/admin/design-selector.php:83 templates/design-preview.php:91
@@ -2027,16 +2211,19 @@ msgstr ""
 msgid "Search Forms"
 msgstr ""
 
-#. translators: %s: number of posts
 #: templates/admin/review-notice.php:20
 #, php-format
 msgid "Your Front User Submit forms have brought in %s published post so far."
-msgid_plural "Your Front User Submit forms have brought in %s published posts so far."
+msgid_plural ""
+"Your Front User Submit forms have brought in %s published posts so far."
 msgstr[0] ""
 msgstr[1] ""
 
 #: templates/admin/review-notice.php:27
-msgid "If the plugin saves you time, could you leave a short review on WordPress.org? Reviews are how other site owners find it, and I read every one."
+msgid ""
+"If the plugin saves you time, could you leave a short review on "
+"WordPress.org? Reviews are how other site owners find it, and I read every "
+"one."
 msgstr ""
 
 #: templates/admin/review-notice.php:29
@@ -2064,7 +2251,9 @@ msgid "Form Restriction Message"
 msgstr ""
 
 #: templates/admin/settings/form-admin-login-register.php:14
-msgid "Will be shown to the user if he is not registered and guest posting is not active"
+msgid ""
+"Will be shown to the user if he is not registered and guest posting is not "
+"active"
 msgstr ""
 
 #: templates/admin/settings/form-admin-login-register.php:18
@@ -2135,7 +2324,8 @@ msgid "AI features are off in every form until you enable them here."
 msgstr ""
 
 #: templates/admin/settings/form-ai-settings.php:71
-msgid "Turned off in the global AI settings, so it does not work in any form now."
+msgid ""
+"Turned off in the global AI settings, so it does not work in any form now."
 msgstr ""
 
 #: templates/admin/settings/form-design-color-settings.php:23
@@ -2158,6 +2348,10 @@ msgstr ""
 msgid "Buttons border radius"
 msgstr ""
 
+#: templates/admin/settings/form-design-color-settings.php:46
+msgid "5 keeps the rounding of the form design."
+msgstr ""
+
 #: templates/admin/settings/form-notification-settings.php:9
 msgid "No Reply"
 msgstr ""
@@ -2171,7 +2365,8 @@ msgid "From Email"
 msgstr ""
 
 #: templates/admin/settings/form-payment-settings.php:10
-msgid "These settings are applicable only when the WooCommerce plugin is installed."
+msgid ""
+"These settings are applicable only when the WooCommerce plugin is installed."
 msgstr ""
 
 #: templates/admin/settings/form-payment-settings.php:12
@@ -2271,7 +2466,10 @@ msgid "Note:"
 msgstr ""
 
 #: templates/admin/settings/form-settings-migration.php:13
-msgid "To transfer the form settings, simply copy the text from this textarea, paste it into the textarea of the other form, and click the \"Migrate\" button."
+msgid ""
+"To transfer the form settings, simply copy the text from this textarea, "
+"paste it into the textarea of the other form, and click the \"Migrate\" "
+"button."
 msgstr ""
 
 #: templates/admin/settings/form-settings-post-update.php:2
@@ -2313,7 +2511,8 @@ msgid "hours"
 msgstr ""
 
 #: templates/admin/settings/form-settings-post-update.php:76
-msgid "After how many hours user will be locked from editing the submitted post."
+msgid ""
+"After how many hours user will be locked from editing the submitted post."
 msgstr ""
 
 #: templates/admin/settings/form-settings-post-update.php:79
@@ -2359,7 +2558,7 @@ msgid "Draft button text"
 msgstr ""
 
 #: templates/admin/settings/form-settings-post.php:106
-#: templates/front-form-header.php:38
+#: templates/front-form-header.php:19
 msgid "Save Draft"
 msgstr ""
 
@@ -2376,7 +2575,7 @@ msgid "Preview button text"
 msgstr ""
 
 #: templates/admin/settings/form-settings-post.php:134
-#: templates/front-form-header.php:54
+#: templates/front-form-header.php:28
 msgid "Preview"
 msgstr ""
 
@@ -2445,11 +2644,15 @@ msgid "Form Designs"
 msgstr ""
 
 #: templates/admin/settings/form-submission-display.php:68
-msgid "Choose the visual design for your form. Pro designs require a premium license."
+msgid ""
+"Choose the visual design for your form. Pro designs require a premium "
+"license."
 msgstr ""
 
 #: templates/admin/settings/form-submission-display.php:75
-msgid "Select front form design. Each design offers a unique visual style and user experience."
+msgid ""
+"Select front form design. Each design offers a unique visual style and user "
+"experience."
 msgstr ""
 
 #: templates/admin/settings/form-submission-display.php:82
@@ -2484,6 +2687,13 @@ msgstr ""
 msgid "Create New One"
 msgstr ""
 
+#: templates/front-editor-form.php:32
+msgid ""
+"This post was created outside Front User Submit. This editor may simplify "
+"its blocks, shortcodes and embeds when you save. A form with the EditorJS "
+"field keeps them."
+msgstr ""
+
 #: templates/front-editor/category.php:10
 #: templates/front-editor/category.php:11
 msgid "Select category"
@@ -2501,8 +2711,16 @@ msgstr ""
 msgid "Select tags"
 msgstr ""
 
-#: templates/front-form-header.php:46
+#: templates/front-form-header.php:20
+msgid "Switch to draft"
+msgstr ""
+
+#: templates/front-form-header.php:24
 msgid "Add new"
+msgstr ""
+
+#: templates/front-form-header.php:40
+msgid "The post will no longer be visible on the site. Switch it to draft?"
 msgstr ""
 
 #: templates/login-form.php:51

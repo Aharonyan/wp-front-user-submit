@@ -4,7 +4,7 @@ Tags: frontend post, guest post, submit post, user submitted posts, ai writing a
 Requires at least: 4.0
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 5.3.3
+Stable tag: 5.4.0
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -241,6 +241,25 @@ Yes, the plugin is translation ready. Translate it on translate.wordpress.org or
 18. User admin shortcode settings
 
 == Changelog ==
+
+= 5.4.0 =
+* [new] Posts created outside the plugin (in wp-admin, by an import or another plugin) can be edited: Settings → Main Settings → "Posts created outside the plugin" opens them in the WordPress editor or in a front-end form. Before, the edit button reloaded the page
+* [new] EditorJS keeps Gutenberg blocks it cannot edit (images, columns, embeds, shortcodes, blocks of other plugins) as "WordPress block" cards and saves them back unchanged. Paragraphs, headings and lists stay editable
+* [new] Required fields are checked before the form is sent: every empty one shows its message at once, not one at a time
+* [new] Submit is the main button; Save Draft, Add New and Preview are outlined in the button color
+* [new] The buttons on top stay in view while the form scrolls, in every design but Minimum Style. On phones the buttons take two to a row
+* [new] A published post offers "Switch to draft" and asks first. Before, Save Draft took the post off the site without a word
+* [fix] Clicking Submit twice, or the top and the bottom Submit, created the same post twice
+* [fix] After a network or server error the buttons stayed disabled until the page was reloaded
+* [fix] Radio and checkbox groups with the same option values: a click on an option could pick an option of another group, so the form saved the wrong choice
+* [fix] Labels of text, number, date, select, map, EditorJS, Markdown and file fields point to their field. A click on the label moves into the field, and screen readers read its name
+* [fix] Optional fields were marked as required for the browser (the Corporate design showed a red "required" line on all of them)
+* [fix] Emoji were lost when a post was saved in the EditorJS field in browsers without the newest emoji
+* [fix] Shortcodes already in a post stay when a user without the "edit posts" right saves it
+* [fix] Form designs: time fields are styled, Modern Design choice groups no longer overlap, readable success and error messages, the button border radius setting works, link buttons are never underlined
+* [fix] Security: notification addresses and payment settings of a form are no longer printed into the form page; button texts and colors from the form settings are escaped
+* [fix] PHP 8.5: no deprecation notice from the EditorJS field
+* Updated Russian translation
 
 = 5.3.3 =
 * [fix] Block themes (Twenty Twenty-Five, Twenty Twenty-Four): editing a post in a form with a TinyMCE, Textarea or Markdown field no longer changes quotes and block markup in the saved text
@@ -564,6 +583,9 @@ Yes, the plugin is translation ready. Translate it on translate.wordpress.org or
 * added loader on front form
 
 == Upgrade Notice ==
+
+= 5.4.0 =
+Edit posts created outside the plugin, Gutenberg blocks kept in EditorJS, all required fields checked at once, clearer form buttons and many form fixes.
 
 = 5.3.3 =
 Guest forms work on cached pages; fixes for block themes, the TinyMCE field, page builders and Autoptimize.

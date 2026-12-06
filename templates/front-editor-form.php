@@ -20,11 +20,24 @@ $form_css = sprintf('<style>%s</style>', esc_html($form_settings['form_custom_cs
 echo $form_css;
 ?>
 
-<form class="fus-form bfe-editor <?= esc_attr($form_theme) ?>" id="fus-form-<?= $form_id ?>" post_id="<?= $post_id ?>">
+<form class="fus-form bfe-editor <?= esc_attr($form_theme) ?>" id="fus-form-<?= esc_attr($form_id) ?>" post_id="<?= esc_attr($post_id) ?>" data-required-fields="<?= esc_attr(wp_json_encode(BFE\Editor::required_fields($fields_list))) ?>">
+    <?php
+    // EditorJS keeps what it cannot edit as "WordPress block" cards; other editors get the raw HTML
+    $is_foreign_post = 'new' !== $post_id && !get_post_meta($post_id, 'BFE_the_post_edited_by', true);
+    $content_editor = $is_foreign_post ? BFE\Editor::form_content_editor_type($form_id) : '';
+
+    if ($content_editor && $content_editor !== 'post_content_editor_js') {
+        printf(
+            '<div class="fus-info fus-foreign-post-notice">%s</div>',
+            esc_html__('This post was created outside Front User Submit. This editor may simplify its blocks, shortcodes and embeds when you save. A form with the EditorJS field keeps them.', 'front-editor')
+        );
+    }
+    ?>
     <?php if ($message_place == 'top') {
-        printf('<div id="fus-message-wrap"></div>');
+        printf('<div id="fus-message-wrap" role="status" aria-live="polite"></div>');
     } ?>
     <?php if ($form_control_buttons == 'default' || $form_control_buttons == 'both') {
+        $buttons_position = 'top';
         require fe_template_path('front-form-header.php');
     } ?>
     <div class="hidden-fields">
@@ -48,9 +61,10 @@ echo $form_css;
         </div>
     </div>
     <?php if ($form_control_buttons == 'bottom' || $form_control_buttons == 'both') {
+        $buttons_position = 'bottom';
         require fe_template_path('front-form-header.php');
     } ?>
     <?php if ($message_place == 'bottom') {
-        printf('<div id="fus-message-wrap"></div>');
+        printf('<div id="fus-message-wrap" role="status" aria-live="polite"></div>');
     } ?>
 </form>

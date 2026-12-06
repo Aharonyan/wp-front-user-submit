@@ -1,68 +1,54 @@
 <?php
-$design = [];
-if (isset($form_settings['design'])) {
-    $settings = $form_settings['design'];
-}
 
-$buttons_design = [];
+/**
+ * Form control buttons: Submit, Save Draft, Add New, Preview
+ *
+ * Included above and/or below the fields (setting "Place of control buttons").
+ * $buttons_position is 'top' or 'bottom'; the ids are printed only once per form.
+ */
 
-if (isset($settings['buttons'])) {
-    $buttons_design = $settings['buttons'];
-}
+$buttons_position = $buttons_position ?? 'bottom';
+$buttons_first = $buttons_position === 'top' || ($form_control_buttons ?? 'bottom') === 'bottom';
+// the main button gets the button colors of the form, the others are outlined in them
+$buttons_style = \BFE\Editor::form_buttons_style((array) $form_settings);
+$style_attr = $buttons_style !== '' ? sprintf(' style="%s"', esc_attr($buttons_style)) : '';
+$secondary_style = \BFE\Editor::form_buttons_style((array) $form_settings, 'secondary');
+$secondary_style_attr = $secondary_style !== '' ? sprintf(' style="%s"', esc_attr($secondary_style)) : '';
+$is_published = $post_id !== 'new' && get_post_status((int) $post_id) === 'publish';
 
-$inline_style = '';
-if (is_array($buttons_design) && !empty($buttons_design)) {
-    $inline_style = 'style="';
-    foreach ($buttons_design as $key => $value) {
-        switch ($key) {
-            case 'border-radius':
-                $value .= 'px';
-                break;
-            case 'border':
-                $inline_style .= sprintf('%s:1px solid %s; ', $key, $value);
-                break;
-            default:
-                $inline_style .= sprintf('%s:%s; ', $key, $value);
-                break;
-        }
-    }
+$save_draft_text = !empty($form_settings['save_draft_button_text']) ? $form_settings['save_draft_button_text'] : __('Save Draft', 'front-editor');
+$switch_to_draft_text = __('Switch to draft', 'front-editor');
+$show_save_draft = $form_settings['save_draft'] ?? 'display';
 
-    $inline_style .= '"';
-}
+$add_new_button = $form_settings['fe_add_new_button'] ?? false;
+$add_new_text = !empty($form_settings['add_new_button_text']) ? $form_settings['add_new_button_text'] : __('Add new', 'front-editor');
+$show_add_new = ($post_id !== 'new' && $add_new_button !== 'disable') || $add_new_button === 'always_display';
 
+$preview_button = $form_settings['preview_button'] ?? 'display';
+$preview_button_text = !empty($form_settings['preview_button_text']) ? $form_settings['preview_button_text'] : __('Preview', 'front-editor');
+$preview_link = $post_id !== 'new' ? get_permalink((int) $post_id) : '';
 ?>
-<div class="fus-form-block-header" id="bfe-editor-block-header">
+<div class="fus-form-block-header fus-form-buttons-<?= esc_attr($buttons_position) ?>"<?= $buttons_first ? ' id="bfe-editor-block-header"' : '' ?>>
     <div class="sub-header top">
-        <button class="editor-button big form-submit" <?= $inline_style ?> title="<?php echo $button_text ?>"><?php echo $button_text ?></button>
-        <?php
-        $save_draft_text = (isset($form_settings['save_draft_button_text'])&&!empty($form_settings['save_draft_button_text'])) ? $form_settings['save_draft_button_text'] : __('Save Draft', 'front-editor');
-        $show_save_draft = isset($form_settings['save_draft']) ? $form_settings['save_draft'] : 'display';
-        if ($show_save_draft === 'display') :
-        ?>
-            <button class="editor-button big form-save-draft" <?= $inline_style ?> title="<?php echo $save_draft_text ?>"><?php echo $save_draft_text ?></button>
-        <?php
-        endif;
-        $add_new_button = $form_settings['fe_add_new_button'] ?? false;
-        $add_new_text = (isset($form_settings['add_new_button_text'])&&!empty($form_settings['add_new_button_text'])) ? $form_settings['add_new_button_text'] : __('Add new', 'front-editor');
-        if (($post_id !== 'new' && $add_new_button !== 'disable') || $add_new_button === 'always_display') : ?>
-            <button class="editor-button" <?= $inline_style ?>>
-                <a target="_blank" href="<?= $new_post_link ?>" <?= $inline_style ?> title="<?= $add_new_text ?>"><?= $add_new_text ?></a>
-            </button>
+        <button type="submit" class="editor-button big form-submit fus-button-primary"<?= $style_attr ?>><?= esc_html($button_text) ?></button>
+        <?php if ($show_save_draft === 'display') : ?>
+            <button
+                type="button"
+                class="editor-button big form-save-draft fus-button-secondary"<?= $secondary_style_attr ?>
+                data-draft-label="<?= esc_attr($save_draft_text) ?>"
+                data-switch-label="<?= esc_attr($switch_to_draft_text) ?>"
+                data-switch-confirm="<?= esc_attr__('The post will no longer be visible on the site. Switch it to draft?', 'front-editor') ?>"
+                data-published="<?= $is_published ? '1' : '0' ?>"><?= esc_html($is_published ? $switch_to_draft_text : $save_draft_text) ?></button>
         <?php endif; ?>
-        <?php
-        $preview_button = $form_settings['preview_button'] ?? 'display';
-        $preview_button_text = (isset($form_settings['preview_button_text']) && !empty($form_settings['preview_button_text'])) ? $form_settings['preview_button_text'] : __('Preview', 'front-editor');
-        ?>
+        <?php if ($show_add_new) : ?>
+            <a class="editor-button fus-add-new fus-button-secondary" target="_blank" rel="noopener" href="<?= esc_url($new_post_link) ?>"<?= $secondary_style_attr ?>><?= esc_html($add_new_text) ?></a>
+        <?php endif; ?>
         <?php if ($preview_button !== 'disable') : ?>
-            <button type="button" <?= $inline_style ?> class="editor-button fus-view-page view-page <?php echo $post_id === 'new' ? 'hidden' : ''; ?>">
-                <a target="_blank" class="view-page editor-button" href="<?php the_permalink($post_id) ?? ''; ?>" title="<?= $preview_button_text ?>">
-
-                    <span class="fus-button-text" <?= $inline_style ?>><?= $preview_button_text ?></span>
-
-                    <img src="<?= FE_PLUGIN_URL . '/assets/img/see.svg' ?>" class="button-icon">
-                </a>
-            </button>
+            <a class="editor-button fus-view-page view-page fus-button-secondary<?= $preview_link ? '' : ' hidden' ?>" target="_blank" rel="noopener" href="<?= esc_url((string) $preview_link) ?>" title="<?= esc_attr($preview_button_text) ?>"<?= $secondary_style_attr ?>>
+                <span class="fus-button-text"><?= esc_html($preview_button_text) ?></span>
+                <img src="<?= esc_url(FE_PLUGIN_URL . '/assets/img/see.svg') ?>" class="button-icon" alt="">
+            </a>
         <?php endif; ?>
-        <div id="fus-loader" class="fus-loader"></div>
+        <div class="fus-loader"<?= $buttons_first ? ' id="fus-loader"' : '' ?>></div>
     </div>
 </div>

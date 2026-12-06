@@ -38,19 +38,20 @@ if (isset($field['search_error_text']) && !empty($field['search_error_text'])) {
 }
 
 ?>
-<div class="select-wrap <?= $field['type'] ?>">
-    <label for="<?= $field['type'] ?>"><?php echo esc_html($field['label']); ?> <?= $required ?></label>
-    <input type="hidden" name="<?= sprintf('select[%s][required]', $field['name']) ?>" value="<?= $field['required'] ? 1 : 0 ?>">
-    <input type="hidden" name="<?= sprintf('select[%s][label]', $field['name']) ?>" value="<?= esc_attr($field['label']) ?>">
+<?php $field_id = fus_field_html_id($attributes, $field['name']); ?>
+<div class="select-wrap <?= esc_attr($field['type']) ?>">
+    <label for="<?= esc_attr($field_id) ?>"><?php echo esc_html($field['label']); ?> <?= $required ?></label>
+    <input type="hidden" name="<?= esc_attr(sprintf('select[%s][required]', $field['name'])) ?>" value="<?= $field['required'] ? 1 : 0 ?>">
+    <input type="hidden" name="<?= esc_attr(sprintf('select[%s][label]', $field['name'])) ?>" value="<?= esc_attr($field['label']) ?>">
     <select
-        id="<?= $field['type'] ?>"
-        class="taxonomy-select <?= $field['name'] ?>" name="<?= $select_name ?>"
+        id="<?= esc_attr($field_id) ?>"
+        class="taxonomy-select <?= esc_attr($field['name']) ?>" name="<?= esc_attr($select_name) ?>"
         <?php echo $field['multiple'] ? 'multiple' : ''; ?>
         data-placeholder="<?php echo esc_attr($placeholder); ?>"
         <?= $field['required'] ? 'required' : '' ?>
         <?php
-        ($search_placeholder) ? printf('data-search-placeholder="%s"', $search_placeholder) : '';
-        ($search_error_text) ? printf('data-search-text="%s"', $search_error_text) : '';
+        ($search_placeholder) ? printf('data-search-placeholder="%s"', esc_attr($search_placeholder)) : '';
+        ($search_error_text) ? printf('data-search-text="%s"', esc_attr($search_error_text)) : '';
         ($show_search) ? printf('data-show-search="1"') : '';
         ?>>
 
@@ -62,14 +63,14 @@ if (isset($field['search_error_text']) && !empty($field['search_error_text'])) {
                 '<option %s value="%s">%s</option>',
                 in_array($term_id, $selected) ? 'selected' : '',
                 esc_attr($term_id),
-                esc_attr($term['label'])
+                esc_html($term['label'])
             );
         }
         ?>
     </select>
     <?php
     if (isset($field['description'])) {
-        printf('<p class="fus-custom-field-description %s">%s</p>', esc_attr($field['name']), esc_attr($field['description']));
+        printf('<p class="fus-custom-field-description %s">%s</p>', esc_attr($field['name']), esc_html($field['description']));
     }
     ?>
 </div>
