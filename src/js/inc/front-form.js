@@ -1,5 +1,6 @@
 import { syncTinyMceFields } from '../fields/tinymce';
 import { clear_field_errors, focus_editor, validate_required_fields } from './form-validation';
+import { has_pending_uploads, wait_for_uploads } from './pending-uploads';
 
 export default (form, $, SlimSelect, Swal) => {
     const fe_data = window.editor_data,
@@ -79,6 +80,14 @@ export default (form, $, SlimSelect, Swal) => {
         try {
             window.fe_hooks.do_action('on_post_form_save')
             await save_editors()
+            // a file that is still uploading has no id yet: wait for it instead of leaving it out
+            if (has_pending_uploads(currentForm)) {
+                show_message('warning', fe_data.translations.uploads_pending)
+            }
+            if (!(await wait_for_uploads(currentForm))) {
+                show_message('error', fe_data.translations.upload_failed)
+                return;
+            }
             // every empty required field is shown at once, before anything is sent
             if (!validate_required_fields(currentForm)) {
                 show_message('error', fe_data.translations.required_fields)

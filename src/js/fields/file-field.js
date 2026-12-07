@@ -1,4 +1,4 @@
-
+import { track_pond } from '../inc/pending-uploads';
 
 export default (
     FilePond,
@@ -78,6 +78,8 @@ export default (
 
             // Create a FilePond instance
             var pond = FilePond.create(fileInput, args);
+            // the form waits for the files that are still uploading when it is sent
+            track_pond(pond, () => save_to_input());
 
             // FilePond puts its own input in place of ours: the field label goes to it
             var fieldLabel = fileElem.querySelector(':scope > label[for]');

@@ -1,23 +1,11 @@
+import { track_upload } from '../inc/pending-uploads';
+
 (($) => {
     var fe_data = window.editor_data
 
     function readURL(input) {
+        // the server took the image (it checks the size), so it is shown whatever its size
         if (input.files && input.files[0]) {
-
-            var maxSize = 6291456,
-                size = input.files[0].size,
-                isOk = maxSize > size;
-
-            if (!isOk) {
-
-                bfe_page_editor.bfee_editor.notifier.show({
-                    message: 'Image is too big, please choose another one. Max size can be 6mb',
-                    style: 'error',
-                });
-
-                return;
-            }
-
             var reader = new FileReader();
 
             reader.onload = function (e) {
@@ -32,21 +20,16 @@
 
     $("#img_inp").change(function (e) {
         var img = this,
-            show_loading = document.querySelector('.image_loader .fus-loader')
-            current_size = img.files[0].size
-            //size_from_settings = fe_data.post_thumb.max_file_size * 1000000
+            show_loading = document.querySelector('.image_loader .fus-loader');
         const formData = new FormData();
         formData.append('image', document.querySelector('#img_inp').files[0])
         formData.append('form_id', fe_data.form_id)
 
-        // if(size_from_settings < current_size){
-        //     return;
-        // }
-
         show_loading.classList.toggle("active");
 
         formData.append('x-wp-nonce', fe_data.nonce)
-        fetch(fe_data.rest_url_post_thumb_uploading_image, {
+        // the form waits until the image id is in the form when it is sent before the upload is done
+        track_upload(fetch(fe_data.rest_url_post_thumb_uploading_image, {
             method: 'POST',
             body: formData,
             headers: {
@@ -56,15 +39,15 @@
         .then(response => response.json())
         .then(response => {
             if (response.success) {
-                readURL(img);
                 $('#thumb_img_id').val(response.data.id)
+                readURL(img);
             } else {
                 console.log(response)
             }
             show_loading.classList.toggle("active");
         }).catch((response) => {
             show_loading.classList.toggle("active");
-        })
+        }))
     });
 
     $('div.image_loader .bfe-remove-image').click(() => {

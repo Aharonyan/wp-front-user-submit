@@ -1,7 +1,7 @@
 <?php
 $select_name = sprintf('tax[%s][ids]', $tax_name);
 
-$placeholder = esc_html($field['label']);
+$placeholder = esc_html($field['label'] ?? '');
 if (isset($field['placeholder'])) {
     $placeholder = $field['placeholder'];
 }
@@ -39,8 +39,9 @@ if (isset($field['search_error_text']) && !empty($field['search_error_text'])) {
 
 $has_terms = wp_get_post_terms($post_id, $tax_name, ['fields' => 'ids']);
 $args = [
-    'hide_empty'   => $field['show_empty'] ? 0 : 1,
-    'order'         => strtoupper($field['order']),
+    'hide_empty'   => empty($field['show_empty']) ? 1 : 0,
+    // a field saved by an older form builder may have no order
+    'order'         => strtoupper($field['order'] ?? 'ASC') === 'DESC' ? 'DESC' : 'ASC',
 ];
 
 if (isset($field['exclude'])) {
@@ -63,16 +64,16 @@ if (isset($field['required'])) {
 ?>
 <?php $field_id = fus_field_html_id($attributes, $field['type']); ?>
 <div class="select-wrap <?= esc_attr($field['type']) ?>">
-    <input type="hidden" name="<?= esc_attr(sprintf('tax[%s][required]', $tax_name)) ?>" value="<?= $field['required'] ? 1 : 0 ?>">
+    <input type="hidden" name="<?= esc_attr(sprintf('tax[%s][required]', $tax_name)) ?>" value="<?= empty($field['required']) ? 0 : 1 ?>">
     <input type="hidden" name="<?= esc_attr(sprintf('tax[%s][default_terms]', $tax_name)) ?>" value="<?= !empty($field['default_terms']) ? esc_attr($field['default_terms']) : '' ?>">
-    <label for="<?= esc_attr($field_id) ?>"><?php echo esc_html($field['label']); ?> <?= $required ?></label>
+    <label for="<?= esc_attr($field_id) ?>"><?php echo esc_html($field['label'] ?? ''); ?> <?= $required ?></label>
     <?php
     printf(
         '<select name="%s" id="%s" class="taxonomy-select %s" %s data-placeholder="%s" %s %s %s %s>',
         esc_attr($select_name),
         esc_attr($field_id),
         esc_attr($tax_name),
-        $field['multiple'] ? 'multiple' : '',
+        !empty($field['multiple']) ? 'multiple' : '',
         esc_attr($placeholder),
         ($add_new) ? 'data-add-new="1"' : '',
         ($search_placeholder)?sprintf('data-search-placeholder="%s"', esc_attr($search_placeholder)):'',

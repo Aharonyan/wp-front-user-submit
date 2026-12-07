@@ -101,6 +101,8 @@ class Editor
 				],
 				'default_error_message' => __('Something goes wrong try later', 'front-editor'),
 				'required_fields' => __('Please fill in the required fields.', 'front-editor'),
+				'uploads_pending' => __('Files are still uploading. The form is sent as soon as they are done.', 'front-editor'),
+				'upload_failed'   => __('A file could not be uploaded. Remove it or upload it again.', 'front-editor'),
 			],
 		];
 

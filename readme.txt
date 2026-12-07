@@ -1,10 +1,10 @@
 === Front User Submit – Frontend Post Submission, Guest Posting & AI Writing Assistant ===
 Contributors: aharonyan, freemius
 Tags: frontend post, guest post, submit post, user submitted posts, ai writing assistant
-Requires at least: 4.0
+Requires at least: 5.7
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 5.4.0
+Stable tag: 5.4.1
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -241,6 +241,14 @@ Yes, the plugin is translation ready. Translate it on translate.wordpress.org or
 18. User admin shortcode settings
 
 == Changelog ==
+
+= 5.4.1 =
+* [fix] A form sent while a file or the featured image was still uploading saved the post without that file. Now the form says the files are uploading, waits for them and then saves the post. If an upload fails, the form is not sent and says so
+* [fix] The featured image was not attached when its file was larger than 6 MB
+* [fix] File uploads no longer start a PHP session. The session cookie kept page caches from serving the visitor, and the session lock made several files upload one after another
+* [fix] PHP warnings from category and tag fields saved by older form builders (no sort order)
+* "Requires at least" is now WordPress 5.7, the oldest version the plugin works with
+* Updated Russian translation
 
 = 5.4.0 =
 * [new] Posts created outside the plugin (in wp-admin, by an import or another plugin) can be edited: Settings → Main Settings → "Posts created outside the plugin" opens them in the WordPress editor or in a front-end form. Before, the edit button reloaded the page
@@ -583,6 +591,9 @@ Yes, the plugin is translation ready. Translate it on translate.wordpress.org or
 * added loader on front form
 
 == Upgrade Notice ==
+
+= 5.4.1 =
+Files that are still uploading are no longer lost when the form is sent; no PHP session for uploads.
 
 = 5.4.0 =
 Edit posts created outside the plugin, Gutenberg blocks kept in EditorJS, all required fields checked at once, clearer form buttons and many form fixes.

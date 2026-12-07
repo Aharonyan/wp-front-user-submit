@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-06 23:27+0200\n"
+"POT-Creation-Date: 2026-12-07 16:37+0200\n"
 "PO-Revision-Date: 2024-12-12 12:29+0000\n"
 "Last-Translator: \n"
 "Language-Team: Русский\n"
@@ -119,16 +119,24 @@ msgstr "Что-то пошло не так, попробуйте позже"
 msgid "Please fill in the required fields."
 msgstr "Заполните обязательные поля."
 
-#: inc/Editor.php:167 inc/UserAdmin.php:16
+#: inc/Editor.php:104
+msgid "Files are still uploading. The form is sent as soon as they are done."
+msgstr "Файлы ещё загружаются. Форма отправится, как только загрузка закончится."
+
+#: inc/Editor.php:105
+msgid "A file could not be uploaded. Remove it or upload it again."
+msgstr "Не удалось загрузить файл. Удалите его или загрузите заново."
+
+#: inc/Editor.php:169 inc/UserAdmin.php:16
 msgid "This page is restricted. Please Login to view this page."
 msgstr ""
 "Эта страница недоступна. Пожалуйста, войдите для просмотра этой страницы."
 
-#: inc/Editor.php:199 templates/admin/settings/form-settings-post-update.php:6
+#: inc/Editor.php:201 templates/admin/settings/form-settings-post-update.php:6
 msgid "You are not allowed to edit anymore."
 msgstr "Вам больше не разрешено редактировать."
 
-#: inc/Editor.php:208
+#: inc/Editor.php:210
 msgid "You are not allowed to edit"
 msgstr "Вам не разрешено редактировать"
 
@@ -136,13 +144,13 @@ msgstr "Вам не разрешено редактировать"
 #. Translators: field label
 #. Translators: Filed is required
 #. Translators: Label is required
-#: inc/Editor.php:805 inc/Form.php:776 inc/fields/FileField.php:467
-#: inc/fields/FileField.php:510 inc/fields/TextareaField.php:158
+#: inc/Editor.php:807 inc/Form.php:776 inc/fields/FileField.php:435
+#: inc/fields/FileField.php:478 inc/fields/TextareaField.php:158
 #, php-format
 msgid "%s is required"
 msgstr "Поле «%s» обязательно"
 
-#: inc/Editor.php:805
+#: inc/Editor.php:807
 msgid "This field is required"
 msgstr "Это поле обязательно"
 
@@ -689,7 +697,7 @@ msgstr ""
 
 #: inc/MenuSettings.php:684 inc/MenuSettings.php:704 inc/MenuSettings.php:972
 #: inc/MenuSettings.php:1017 inc/MenuSettings.php:1037
-#: inc/MenuSettings.php:1057 inc/fields/FileField.php:374
+#: inc/MenuSettings.php:1057 inc/fields/FileField.php:342
 #: inc/fields/PostTitleField.php:247
 msgid "Placeholder"
 msgstr "Placeholder"
@@ -1012,11 +1020,11 @@ msgstr ""
 msgid "We can not find file"
 msgstr "Файл не найден"
 
-#: inc/SavePost.php:381 inc/fields/FileField.php:243
+#: inc/SavePost.php:381 inc/fields/FileField.php:233
 msgid "File is too large"
 msgstr "Файл слишком большой"
 
-#: inc/SavePost.php:405 inc/fields/FileField.php:238
+#: inc/SavePost.php:405 inc/fields/FileField.php:228
 msgid "Error during upload"
 msgstr "Ошибка при загрузке"
 
@@ -1041,8 +1049,8 @@ msgstr "Создано новое запись"
 msgid "No post created."
 msgstr "Запись не создана."
 
-#: inc/UploadSecurity.php:171 inc/fields/FileField.php:129
-#: inc/fields/FileField.php:234 inc/fields/FileField.php:346
+#: inc/UploadSecurity.php:171 inc/fields/FileField.php:123
+#: inc/fields/FileField.php:224 inc/fields/FileField.php:314
 msgid "File is not exist"
 msgstr "Файл не существует"
 
@@ -1769,143 +1777,143 @@ msgstr ""
 "Сохраняется как есть. Блок можно переместить или удалить, а изменить его "
 "содержимое — в WordPress."
 
-#: inc/fields/FileField.php:134
+#: inc/fields/FileField.php:128
 msgid "File field not found"
 msgstr "Поле файла не найдено"
 
-#: inc/fields/FileField.php:257
+#: inc/fields/FileField.php:247
 msgid "File of invalid type"
 msgstr "Недопустимый тип файла"
 
-#: inc/fields/FileField.php:296
+#: inc/fields/FileField.php:285
 msgid "Invalid attachment ID."
 msgstr "Неверный ID вложения."
 
-#: inc/fields/FileField.php:320
+#: inc/fields/FileField.php:302
 msgid "Sorry, you are not allowed to delete this attachment."
 msgstr "У вас нет прав на удаление этого вложения."
 
-#: inc/fields/FileField.php:370
+#: inc/fields/FileField.php:338
 msgid "Accept"
 msgstr "Принять"
 
-#: inc/fields/FileField.php:371
+#: inc/fields/FileField.php:339
 msgid "Max File Size"
 msgstr "Максимальный размер файла"
 
-#: inc/fields/FileField.php:372
+#: inc/fields/FileField.php:340
 msgid "Max Files"
 msgstr "Максимум Файлов"
 
-#: inc/fields/FileField.php:373
+#: inc/fields/FileField.php:341
 msgid "Attach to post"
 msgstr "Прикрепить к сообщению"
 
-#: inc/fields/FileField.php:375
+#: inc/fields/FileField.php:343
 msgid "Label invalid field"
 msgstr "Некорректное поле"
 
-#: inc/fields/FileField.php:376
+#: inc/fields/FileField.php:344
 msgid "Label waiting for size"
 msgstr "Ожидание размера"
 
-#: inc/fields/FileField.php:377
+#: inc/fields/FileField.php:345
 msgid "Label Size not available"
 msgstr "Размер недоступен"
 
-#: inc/fields/FileField.php:378
+#: inc/fields/FileField.php:346
 msgid "Label File Loading"
 msgstr "Текст загрузки файла"
 
-#: inc/fields/FileField.php:379
+#: inc/fields/FileField.php:347
 msgid "Label Load Error"
 msgstr "Ошибка загрузки"
 
-#: inc/fields/FileField.php:380
+#: inc/fields/FileField.php:348
 msgid "Label File Processing"
 msgstr "Обработка файла"
 
-#: inc/fields/FileField.php:381
+#: inc/fields/FileField.php:349
 msgid "Label Processing Complete"
 msgstr "Обработка завершена"
 
-#: inc/fields/FileField.php:382
+#: inc/fields/FileField.php:350
 msgid "Label Processing Aborted"
 msgstr "Обработка прервана"
 
-#: inc/fields/FileField.php:383
+#: inc/fields/FileField.php:351
 msgid "Label Processing Error"
 msgstr "Ошибка обработки"
 
-#: inc/fields/FileField.php:384
+#: inc/fields/FileField.php:352
 msgid "Label Processing Revert Error"
 msgstr "Ошибка отмены обработки"
 
-#: inc/fields/FileField.php:385
+#: inc/fields/FileField.php:353
 msgid "Label File Remove Error"
 msgstr "Ошибка удаления файла"
 
-#: inc/fields/FileField.php:386
+#: inc/fields/FileField.php:354
 msgid "Label Tap To Cancel"
 msgstr "Нажмите для отмены"
 
-#: inc/fields/FileField.php:387
+#: inc/fields/FileField.php:355
 msgid "Label Tap To Retry"
 msgstr "Нажмите чтобы повторить"
 
-#: inc/fields/FileField.php:388
+#: inc/fields/FileField.php:356
 msgid "Label Tap To Undo"
 msgstr "Нажмите для отмены"
 
-#: inc/fields/FileField.php:389
+#: inc/fields/FileField.php:357
 msgid "Label Remove Item"
 msgstr "Удалить элемент"
 
-#: inc/fields/FileField.php:390
+#: inc/fields/FileField.php:358
 msgid "Label Abort Item Load"
 msgstr "Метка отмены загрузки"
 
-#: inc/fields/FileField.php:391 inc/fields/FileField.php:394
+#: inc/fields/FileField.php:359 inc/fields/FileField.php:362
 msgid "Label Retry Item Load"
 msgstr "Повторная попытка загрузки"
 
-#: inc/fields/FileField.php:392
+#: inc/fields/FileField.php:360
 msgid "Label Cancel Item Load"
 msgstr "Метка отмены загрузки элемента"
 
-#: inc/fields/FileField.php:393
+#: inc/fields/FileField.php:361
 msgid "Label Undo Item Load"
 msgstr "Отмена загрузки элемента"
 
-#: inc/fields/FileField.php:395
+#: inc/fields/FileField.php:363
 msgid "Label Upload Item Load"
 msgstr "Текст загрузка элемента"
 
-#: inc/fields/FileField.php:396
+#: inc/fields/FileField.php:364
 msgid "Label File Type not Allowed"
 msgstr "Тип файла не разрешен"
 
-#: inc/fields/FileField.php:397
+#: inc/fields/FileField.php:365
 msgid "Label Expected Type"
 msgstr "Ожидаемый тип"
 
-#: inc/fields/FileField.php:398
+#: inc/fields/FileField.php:366
 msgid "Label size must be"
 msgstr "Размер должен быть"
 
-#: inc/fields/FileField.php:399
+#: inc/fields/FileField.php:367
 msgid "Maximum total size exceeded"
 msgstr "Превышен максимальный общий размер"
 
-#: inc/fields/FileField.php:400
+#: inc/fields/FileField.php:368
 msgid "Maximum total size is"
 msgstr "Максимальный общий размер"
 
-#: inc/fields/FileField.php:401
+#: inc/fields/FileField.php:369
 msgid "Label size exceeded"
 msgstr "Размер превышен"
 
-#: inc/fields/FileField.php:416
+#: inc/fields/FileField.php:384
 #, php-format
 msgid ""
 "The accept attribute takes as its value a comma-separated list of one or "
@@ -1917,11 +1925,11 @@ msgstr ""
 "уникальные спецификаторы типов файлов</a>, описывающие, какие типы файлов "
 "разрешить."
 
-#: inc/fields/FileField.php:418
+#: inc/fields/FileField.php:386
 msgid "Max count of files user can select"
 msgstr "Максимальное количество файлов, которые может выбрать пользователь"
 
-#: inc/fields/FileField.php:419
+#: inc/fields/FileField.php:387
 msgid "Max size in KB"
 msgstr "Максимальный размер в КБ"
 

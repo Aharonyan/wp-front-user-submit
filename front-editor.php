@@ -10,12 +10,12 @@
  * Developer URI: https://wpuserpublish.com/
  * Text Domain: front-editor
  * Domain Path: /languages
- * WP requires at least: 5.0
+ * Requires at least: 5.7
  * Tested up to: 7.1
  * Requires PHP: 7.4
  * License: GPLv2 or later
  * License URI: http://www.gnu.org/licenses/gpl-2.0.html
- * Version: 5.4.0
+ * Version: 5.4.1
  */
 // Exit if accessed directly
 defined( 'ABSPATH' ) || exit;

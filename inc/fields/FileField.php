@@ -93,7 +93,7 @@ class FileField {
 
     /**
      * Can the visitor download this file through /load: own or editable files, files
-     * uploaded in this session, or files attached to a post the visitor can read
+     * this guest browser uploaded, or files attached to a post the visitor can read
      *
      * @param int $attachment_id
      * @return bool
@@ -107,12 +107,8 @@ class FileField {
         if ( $user_id > 0 && ((int) $attachment->post_author === $user_id || current_user_can( 'edit_post', $attachment->ID )) ) {
             return true;
         }
-        // unattached files this guest browser uploaded (parallel uploads may not share a PHP session)
+        // unattached files this guest browser uploaded (marked with its cookie, see SavePost::mark_guest_upload)
         if ( $user_id === 0 && SavePost::can_use_attachment( $attachment->ID ) ) {
-            return true;
-        }
-        self::start_session_if_needed();
-        if ( !empty( $_SESSION['bfe_uploaded_files'] ) && in_array( $attachment->ID, (array) $_SESSION['bfe_uploaded_files'] ) ) {
             return true;
         }
         $parent_id = (int) $attachment->post_parent;
@@ -120,7 +116,6 @@ class FileField {
     }
 
     public static function process_files( \WP_REST_Request $request ) {
-        self::start_session_if_needed();
         $files = $request->get_file_params();
         if ( empty( $files ) ) {
             return new \WP_Error('upload_error', __( 'File is not exist', 'front-editor' ), [
@@ -139,10 +134,6 @@ class FileField {
             if ( is_wp_error( $image ) ) {
                 return $image;
             }
-            if ( !isset( $_SESSION['bfe_uploaded_files'] ) ) {
-                $_SESSION['bfe_uploaded_files'] = [];
-            }
-            $_SESSION['bfe_uploaded_files'][] = $image['attach_id'];
             return $image['attach_id'];
         }
     }
@@ -274,7 +265,6 @@ class FileField {
     }
 
     public static function revert_file( \WP_REST_Request $request ) {
-        self::start_session_if_needed();
         $attachment_id = intval( $request->get_body() );
         if ( empty( $attachment_id ) ) {
             return new \WP_Error('invalid_id', __( 'Invalid attachment ID.', 'front-editor' ), [
@@ -282,39 +272,24 @@ class FileField {
             ]);
         }
         $authorized = false;
-        $is_guest_upload = false;
         if ( is_user_logged_in() ) {
-            if ( current_user_can( 'delete_post', $attachment_id ) ) {
+            $attachment = get_post( $attachment_id );
+            // a file the user just uploaded and has not saved with a post yet (Subscribers cannot delete posts)
+            $own_new_file = $attachment && $attachment->post_type === 'attachment' && (int) $attachment->post_author === get_current_user_id() && (int) $attachment->post_parent === 0;
+            if ( $own_new_file || current_user_can( 'delete_post', $attachment_id ) ) {
                 $authorized = true;
             }
         }
-        // unattached files this guest browser uploaded (parallel uploads may not share a PHP session)
+        // unattached files this guest browser uploaded
         if ( !$authorized && !is_user_logged_in() && SavePost::can_use_attachment( $attachment_id ) ) {
             $authorized = true;
-            $is_guest_upload = true;
-        }
-        if ( !$authorized && !empty( $_SESSION['bfe_uploaded_files'] ) && in_array( $attachment_id, $_SESSION['bfe_uploaded_files'] ) ) {
-            $authorized = true;
-            $is_guest_upload = true;
         }
         if ( !$authorized ) {
             return new \WP_Error('rest_forbidden', __( 'Sorry, you are not allowed to delete this attachment.', 'front-editor' ), [
                 'status' => 403,
             ]);
         }
-        $deleted = wp_delete_attachment( $attachment_id, true );
-        if ( $deleted && $is_guest_upload && !empty( $_SESSION['bfe_uploaded_files'] ) ) {
-            $index = array_search( $attachment_id, (array) $_SESSION['bfe_uploaded_files'] );
-            if ( $index !== false ) {
-                unset($_SESSION['bfe_uploaded_files'][$index]);
-            }
-        }
-    }
-
-    private static function start_session_if_needed() {
-        if ( session_status() === PHP_SESSION_NONE ) {
-            session_start();
-        }
+        wp_delete_attachment( $attachment_id, true );
     }
 
     public static function load_file( \WP_REST_Request $request ) {
