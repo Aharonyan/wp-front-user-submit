@@ -4,7 +4,7 @@ Tags: frontend post, guest post, submit post, user submitted posts, ai writing a
 Requires at least: 5.7
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 5.4.1
+Stable tag: 5.4.2
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -103,7 +103,7 @@ You stay in control of costs: AI is off in every form until you turn it on, you 
 
 == External services ==
 
-This plugin can connect to external services. Nothing is sent until you configure the service in the plugin settings.
+This plugin can connect to external services. Nothing is sent until you configure the service in the plugin settings, or, for the support chat, click its button.
 
 **AI providers** (Settings → ✨ AI). When a user clicks the "✨ AI" button in a form where AI is enabled, the text of that field, the post title and the user instructions are sent to the AI provider selected by the site administrator. The AI form generator in the form builder sends the form description entered by the administrator. With the Pro version, AI moderation sends the submitted post text when a post is submitted, and AI auto-fill sends the post title and content after a post is submitted. The "Test connection" button sends a short test message.
 
@@ -118,6 +118,8 @@ This plugin can connect to external services. Nothing is sent until you configur
 * Cloudflare Turnstile – [Terms of use](https://www.cloudflare.com/website-terms/), [Privacy policy](https://www.cloudflare.com/privacypolicy/)
 * hCaptcha – [Terms of service](https://www.hcaptcha.com/terms), [Privacy policy](https://www.hcaptcha.com/privacy)
 * Google reCAPTCHA – [Terms of service](https://policies.google.com/terms), [Privacy policy](https://policies.google.com/privacy)
+
+**re:plain support chat** (the plugin pages in wp-admin, for administrators). The pages show a "Chat with support" button and load nothing from re:plain until you click it. After the click, the browser loads the chat widget from replain.cc, and the messages you write in the chat go to the plugin developer. [Terms and policies](https://replain.cc/terms-and-policies)
 
 **Features.Vote** (Settings → Suggest Feature). When a project slug is set, the feature request widget script is loaded from features.vote on the plugin settings page. If "Pass User Data" is enabled, the current user's name, email and ID are passed to the widget. [Terms of service](https://features.vote/terms), [Privacy policy](https://features.vote/privacy)
 
@@ -241,6 +243,10 @@ Yes, the plugin is translation ready. Translate it on translate.wordpress.org or
 18. User admin shortcode settings
 
 == Changelog ==
+
+= 5.4.2 =
+* [fix] The support chat no longer loads by itself on the plugin pages in wp-admin. A "Chat with support" button in the corner opens it, and nothing is loaded from replain.cc before you click it
+* Updated Russian translation
 
 = 5.4.1 =
 * [fix] A form sent while a file or the featured image was still uploading saved the post without that file. Now the form says the files are uploading, waits for them and then saves the post. If an upload fails, the form is not sent and says so

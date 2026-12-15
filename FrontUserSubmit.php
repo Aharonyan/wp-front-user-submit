@@ -70,6 +70,7 @@ class FrontUserSubmit
     require_once FE_PLUGIN_DIR_PATH . '/inc/Form.php';
     require_once FE_PLUGIN_DIR_PATH . '/inc/FormDesignPreview.php';
     require_once FE_PLUGIN_DIR_PATH . '/inc/ReviewNotice.php';
+    require_once FE_PLUGIN_DIR_PATH . '/inc/SupportChat.php';
     require_once FE_PLUGIN_DIR_PATH . '/inc/Notifications.php';
     require_once FE_PLUGIN_DIR_PATH . '/inc/WooIntegration.php';
     require_once FE_PLUGIN_DIR_PATH . '/inc/LoginRegisterShortcode.php';
@@ -84,7 +85,6 @@ class FrontUserSubmit
     
 
     add_action('wp_enqueue_scripts', [__CLASS__, 'add_scripts']);
-    add_action('admin_footer', [__CLASS__, 'add_live_chat_to_admin_pages']);
     add_filter('no_texturize_tags', [__CLASS__, 'no_texturize_textarea']);
   }
 
@@ -216,32 +216,6 @@ class FrontUserSubmit
   {
     $contributor = get_role('subscriber');
     $contributor->remove_cap('upload_files');
-  }
-
-  public static function add_live_chat_to_admin_pages()
-  {
-    $admin_urls = [
-      'fe-post-forms',
-      'fe-global-settings',
-      'front_editor_settings-affiliation',
-      'front_editor_settings-contact',
-      'front_editor_settings-pricing'
-    ];
-
-    $chat_script = "<script>window.replainSettings = { id: 'a9e898d6-1341-4462-8045-ce4eb7392d6c' };(function(u){var s=document.createElement('script');s.async=true;s.src=u;var x=document.getElementsByTagName('script')[0];x.parentNode.insertBefore(s,x);})('https://widget.replain.cc/dist/client.js');</script>";
-
-    foreach ($admin_urls as $url) {
-      $current_page = fus_get_current_admin_url();
-      if ($current_page == admin_url(sprintf('admin.php?page=%s', $url))) {
-        echo $chat_script;
-      }
-    }
-
-    if (isset($_GET['page'])) {
-      if ($_GET['page'] == 'fe-post-forms') {
-        echo $chat_script;
-      }
-    }
   }
 }
 
