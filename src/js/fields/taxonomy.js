@@ -6,7 +6,9 @@ export default ($, SlimSelect) => {
 
     function add_slim_to_selects() {
         let deselectLabel = '<span>✖</span>';
-        const selects = document.querySelectorAll('.taxonomy-select:not([data-ssid]');
+        // only the select itself: SlimSelect copies its classes to the box it draws next to it,
+        // so with a second form on the page the box would be taken for a new select
+        const selects = document.querySelectorAll('select.taxonomy-select:not([data-ssid])');
 
         selects.forEach((select) => {
             let placeholder = select.hasAttribute("data-placeholder") ? select.getAttribute("data-placeholder") : '',

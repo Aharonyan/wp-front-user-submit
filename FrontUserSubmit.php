@@ -29,9 +29,8 @@ class FrontUserSubmit
 
     add_filter('post_row_actions', [__CLASS__, 'add_link_to_edit_this_post'], 10, 2);
 
-    add_action('BFE_activate', [__CLASS__, 'activate_user_ability_to_upload_files']);
-
-    add_action('BFE_deactivate', [__CLASS__, 'disable_user_ability_to_upload_files']);
+    // Subscribers no longer get upload_files on activation, and deactivation no longer takes it away
+    // (the owner may have given it): SubscriberUploadNotice lets the admin remove what older versions gave
   }
 
   /**
@@ -64,12 +63,16 @@ class FrontUserSubmit
     require_once FE_PLUGIN_DIR_PATH . '/inc/UploadSecurity.php';
     require_once FE_PLUGIN_DIR_PATH . '/inc/GuestUploadCleanup.php';
     require_once FE_PLUGIN_DIR_PATH . '/inc/CachedPages.php';
+    require_once FE_PLUGIN_DIR_PATH . '/inc/OptimizerExclusions.php';
+    require_once FE_PLUGIN_DIR_PATH . '/inc/RestSendJson.php';
     require_once FE_PLUGIN_DIR_PATH . '/inc/SavePost.php';
     require_once FE_PLUGIN_DIR_PATH . '/inc/Editor.php';
     require_once FE_PLUGIN_DIR_PATH . '/inc/EditorWidget.php';
     require_once FE_PLUGIN_DIR_PATH . '/inc/Form.php';
+    require_once FE_PLUGIN_DIR_PATH . '/inc/FormJsonRepair.php';
     require_once FE_PLUGIN_DIR_PATH . '/inc/FormDesignPreview.php';
     require_once FE_PLUGIN_DIR_PATH . '/inc/ReviewNotice.php';
+    require_once FE_PLUGIN_DIR_PATH . '/inc/SubscriberUploadNotice.php';
     require_once FE_PLUGIN_DIR_PATH . '/inc/SupportChat.php';
     require_once FE_PLUGIN_DIR_PATH . '/inc/Notifications.php';
     require_once FE_PLUGIN_DIR_PATH . '/inc/WooIntegration.php';
@@ -204,18 +207,6 @@ class FrontUserSubmit
     }
 
     return $actions;
-  }
-
-  public static function activate_user_ability_to_upload_files()
-  {
-    $contributor = get_role('subscriber');
-    $contributor->add_cap('upload_files');
-  }
-
-  public static function disable_user_ability_to_upload_files()
-  {
-    $contributor = get_role('subscriber');
-    $contributor->remove_cap('upload_files');
   }
 }
 

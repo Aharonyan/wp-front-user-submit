@@ -104,6 +104,9 @@ const markdownAdapter = (wrapper) => {
     };
 };
 
+// blocks the assistant rewrites (the ones it gets as text)
+const TEXT_BLOCK_TYPES = ['paragraph', 'header', 'list', 'quote'];
+
 const editorJsAdapter = (wrapper) => {
     const container = wrapper.querySelector('.EditorJS-editor');
     if (!container) {
@@ -149,10 +152,20 @@ const editorJsAdapter = (wrapper) => {
             if (append) {
                 blocks.forEach((block) => editor.blocks.insert(block.type, block.data));
             } else {
-                // "WordPress block" cards (images, embeds, shortcodes) are not text, keep them
-                const current = await saveEditor(editor, container);
-                const kept = (current.blocks || []).filter((block) => block.type === 'wpBlock');
-                await editor.render({ blocks: [...blocks, ...kept] });
+                // only text blocks are replaced: images, tables, code, embeds and "WordPress block"
+                // cards stay where they were, the new text takes the place of the first text block
+                const current = (await saveEditor(editor, container)).blocks || [];
+                const result = [];
+                let placed = false;
+                current.forEach((block) => {
+                    if (!TEXT_BLOCK_TYPES.includes(block.type)) {
+                        result.push(block);
+                    } else if (!placed) {
+                        result.push(...blocks);
+                        placed = true;
+                    }
+                });
+                await editor.render({ blocks: placed ? result : [...blocks, ...result] });
             }
             await syncHiddenInput(editor);
         }

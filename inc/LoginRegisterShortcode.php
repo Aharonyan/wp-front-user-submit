@@ -133,6 +133,21 @@ class LoginRegisterShortcodes
         global $fus_form_count;
         ++$fus_form_count;
 
+        // the form needs Settings -> General -> Anyone can register: say so before anybody fills it in
+        if (!get_option('users_can_register')) {
+            if (current_user_can('manage_options')) {
+                return sprintf(
+                    '<div class="fus-info">%s <a href="%s">%s</a></div>',
+                    esc_html__('The registration form is hidden because registration is switched off.', 'front-editor'),
+                    esc_url(admin_url('options-general.php')),
+                    esc_html__('Turn on "Anyone can register"', 'front-editor')
+                );
+            }
+            if (!is_user_logged_in()) {
+                return sprintf('<div class="fus-info">%s</div>', esc_html__('User registration is currently not allowed.', 'front-editor'));
+            }
+        }
+
         if (!is_user_logged_in()) {
             ob_start();
 
@@ -276,6 +291,46 @@ class LoginRegisterShortcodes
         return 'fus-design-' . $design;
     }
 
+    const OPTION_NAME = 'bfe_general_settings_login_register_group_options';
+    const WP_CHECKS_KEY = 'registration_wp_checks';
+
+    /**
+     * Run the WordPress registration checks (captcha and anti-spam plugins) on our form?
+     * Stored '1' / '0'; switched on for new installs (GettingStarted::remember_new_install),
+     * missing on sites that updated from older versions: off.
+     *
+     * @return bool
+     */
+    public static function wp_registration_checks_enabled()
+    {
+        $options = get_option(self::OPTION_NAME, []);
+
+        return is_array($options) && ($options[self::WP_CHECKS_KEY] ?? '0') === '1';
+    }
+
+    /**
+     * The same username and email checks as register_new_user() in wp-login.php
+     *
+     * @param string $user_login
+     * @param string $user_email
+     * @return string error message or '' when both are fine
+     */
+    private static function username_email_error($user_login, $user_email)
+    {
+        $sanitized_login = sanitize_user($user_login);
+        if ($sanitized_login === '' || !validate_username($user_login)) {
+            return __('<strong>Error:</strong> This username is invalid because it uses illegal characters. Please enter a valid username.', 'front-editor');
+        }
+        if (username_exists($sanitized_login)) {
+            return __('<strong>Error:</strong> This username is already registered. Please choose another one.', 'front-editor');
+        }
+        if (email_exists($user_email)) {
+            return __('<strong>Error:</strong> This email address is already registered.', 'front-editor');
+        }
+
+        return '';
+    }
+
     /**
      * NEW: Extracted register processing logic
      */
@@ -306,6 +361,44 @@ class LoginRegisterShortcodes
         $creds = [];
         $creds['user_login'] = sanitize_text_field($data['fus_username']);
         $creds['user_email'] = sanitize_email($data['fus_email']);
+
+        if (!is_email($creds['user_email'])) {
+            return [
+                'success' => false,
+                'message' => __('<strong>ERROR</strong>: Please enter a valid email address.', 'front-editor')
+            ];
+        }
+
+        // left empty by people, filled in by bots (the field is hidden)
+        if (!empty($data['fus_confirm_url'])) {
+            return [
+                'success' => false,
+                'message' => __('Registration failed, please try again.', 'front-editor')
+            ];
+        }
+
+        // the visitor's own mistakes first, before captcha and anti-spam plugins are asked
+        $own_error = self::username_email_error($creds['user_login'], $creds['user_email']);
+        if ($own_error) {
+            return [
+                'success' => false,
+                'message' => $own_error
+            ];
+        }
+
+        // the checks of wp-login.php registration, so plugins that guard it (captcha, anti-spam) guard this form too.
+        // A setting: on for new installs, off for sites that updated (their registration must keep working).
+        if (apply_filters('bfe_register_form_wp_registration_checks', self::wp_registration_checks_enabled())) {
+            $errors = new \WP_Error();
+            do_action('register_post', sanitize_user($creds['user_login']), $creds['user_email'], $errors);
+            $errors = apply_filters('registration_errors', $errors, sanitize_user($creds['user_login']), $creds['user_email']);
+            if (is_wp_error($errors) && $errors->has_errors()) {
+                return [
+                    'success' => false,
+                    'message' => implode('<br>', $errors->get_error_messages())
+                ];
+            }
+        }
         $creds['username'] = $creds['user_login'];
         $creds['user_password'] = wp_generate_password();
         $creds['user_pass'] = $creds['user_password'];

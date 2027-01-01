@@ -26,7 +26,8 @@ $all_user_post_label = isset($options['show_all_user_post_link']['label']) ? $op
             ?>
                 <?php if (!isset($name['checked'])): ?>
                     <li class="<?php echo $post_status === $slug ? 'active-tab' : '' ?>">
-                        <a href="<?php printf('?post_status=%s', $slug) ?>">
+                        <?php // keeps ?page_id=… of sites with plain permalinks ?>
+                        <a href="<?php echo esc_url(add_query_arg('post_status', $slug, remove_query_arg(['delete_post', '_fus_nonce', 'paged']))) ?>">
                             <?php $label = isset($name['label']) ? $name['label'] : $name; ?>
                             <button><?php esc_html_e($label) ?></button>
                         </a>
@@ -86,7 +87,8 @@ $all_user_post_label = isset($options['show_all_user_post_link']['label']) ? $op
                                 </<?= ($edit_link)?'a':'div'; ?>>
                             </div>
                             
-                            <?php if (!isset($options['remove_post_icon']['checked'])) { ?>
+                            <?php // no icon that does nothing: the role decides who may delete (Subscribers may not)
+                            if (!isset($options['remove_post_icon']['checked']) && current_user_can('delete_post', $post_id)) { ?>
                                 <div class="fe_fs_delete__btn">
                                     <a class="link-icon" href="<?= esc_url(\BFE\UserAdmin::get_delete_link($post_id)) ?>" title="<?= __('Delete Post', 'front-editor') ?>" onclick="return confirm('<?= __('Are you sure you want to delete this post?', 'front-editor') ?>')">
                                         <img class="fe_fs_icon" src="<?= FE_PLUGIN_URL . '/assets/img/delete.png' ?>" alt="Delete" />
@@ -111,10 +113,11 @@ $all_user_post_label = isset($options['show_all_user_post_link']['label']) ? $op
                         'next_text' => isset($options['pagination']['next']) ? $options['pagination']['next'] : __('Next »', 'front-editor'),
                         'mid_size' => 1
                     ));
-                    wp_reset_postdata();
                     ?>
                 </div>
             <?php endif; ?>
+            <?php // the rest of the page (comments, widgets) belongs to the page again, also without pagination
+            wp_reset_postdata(); ?>
             
         <?php else : ?>
             <?php $no_post_found = isset($options['no_post_found_text']['no_post_found']) ? $options['no_post_found_text']['no_post_found'] :  __('0 posts found', 'front-editor') ?>

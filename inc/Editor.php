@@ -103,6 +103,13 @@ class Editor
 				'required_fields' => __('Please fill in the required fields.', 'front-editor'),
 				'uploads_pending' => __('Files are still uploading. The form is sent as soon as they are done.', 'front-editor'),
 				'upload_failed'   => __('A file could not be uploaded. Remove it or upload it again.', 'front-editor'),
+				'session_expired' => __('Your session has expired. Log in again in another tab, then send the form again: your text is still here.', 'front-editor'),
+				// the same for a visitor without an account: there is nothing to log in to
+				'page_expired'    => __('This page is out of date. Copy your text, reload the page and send the form again.', 'front-editor'),
+				'request_blocked' => __('The site blocked sending the form (a security plugin or the hosting firewall). Your text is still here. Please tell the site administrator.', 'front-editor'),
+				// shown to a visitor without an account once the post is sent
+				'post_sent'       => __('Your post has been sent.', 'front-editor'),
+				'submit_another'  => __('Submit another', 'front-editor'),
 			],
 		];
 
@@ -114,7 +121,7 @@ class Editor
 		/**
 		 * Activating wp media uploader
 		 */
-		if (!self::guest_posting_enabled($form_settings) || is_user_logged_in()) {
+		if ((!self::guest_posting_enabled($form_settings) || is_user_logged_in()) && current_user_can('upload_files')) {
 			if ($wp_localize_data['post_thumb']['wp_media_uploader'] || !empty($wp_localize_data['editor_settings']['editor_gallery_plugin'])) {
 				wp_enqueue_media();
 			}
@@ -126,7 +133,8 @@ class Editor
 		require fe_template_path('front-editor-form.php');
 
 		// wp localize script is not working on Twenty Twenty-Three this solution helped
-		printf('<script>var editor_data = %s</script>', wp_json_encode($wp_localize_data, JSON_HEX_TAG | JSON_HEX_AMP));
+		// speed plugins must not defer or move it: the form scripts read it when they start
+		printf('<script data-no-optimize="1" data-no-defer="1" data-cfasync="false">var editor_data = %s</script>', wp_json_encode($wp_localize_data, JSON_HEX_TAG | JSON_HEX_AMP));
 
 		return ob_get_clean();
 	}
@@ -596,7 +604,7 @@ class Editor
 	 * @param int    $form_id
 	 * @return bool
 	 */
-	private static function page_contains_form($content, $form_id)
+	public static function page_contains_form($content, $form_id)
 	{
 		$id = preg_quote((string) $form_id, '/');
 		$shortcode = '/\[fe_form\b[^\]]*\bid\s*=\s*["\']?' . $id . '(?![0-9])["\']?[^\]]*\]/i';
@@ -841,8 +849,8 @@ class Editor
 	public static function get_field_content($post_id, array $settings){
 		$content = '';
 
+		// the placeholder is a hint, never content: shown as a hint by the field (tinymce.php, mdeditor.php)
 		if ($post_id === 'new' || empty($post_id)) {
-			$content = $settings['placeholder']??'';
 			return $content;
 		}
 
@@ -850,7 +858,8 @@ class Editor
 			if ($settings['save_to'] === 'post_content') {
 				$content = self::get_post_content($post_id);
 			} elseif ($settings['save_to'] === 'post_excerpt') {
-				$content = get_the_excerpt($post_id);
+				// not get_the_excerpt(): it makes one up from the content, which would be saved as a manual excerpt
+				$content = get_post_field('post_excerpt', $post_id, 'raw');
 			} else {
 				$content = get_post_meta($post_id, $settings['name'], true);
 			}
@@ -858,10 +867,6 @@ class Editor
 			$content = self::get_post_content($post_id);
 		} else {
 			$content = get_post_meta($post_id, $settings['name'], true);
-		}
-
-		if(empty($content)){
-			$content = $settings['placeholder']??'';
 		}
 
 		return $content;

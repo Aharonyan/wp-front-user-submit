@@ -90,6 +90,8 @@ class Shortcodes
      */
     public static function editor_js($atts)
     {
+        // WordPress passes "" for a shortcode without attributes
+        $atts = (array) $atts;
 
         /**
          * If exist true and false string it is changing it to the boolean

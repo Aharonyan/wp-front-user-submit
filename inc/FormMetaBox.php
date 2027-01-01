@@ -15,7 +15,12 @@ defined('ABSPATH') || exit;
  */
 class FormMetaBox
 {
+    // name of the meta box inputs: fus_meta[field name]
+    const INPUT_NAME = 'fus_meta';
+
     private static $form_settings = [];
+
+    private static $form_settings_id = 0;
 
     /**
      * Initialize hooks to add meta box and save meta data.
@@ -45,7 +50,9 @@ class FormMetaBox
      */
     public static function get_form_settings($form_id)
     {
-        if (empty(self::$form_settings)) {
+        // cached per form: a second post in the same request may use another form
+        if (empty(self::$form_settings) || self::$form_settings_id !== (int) $form_id) {
+            self::$form_settings_id = (int) $form_id;
             $all_form_settings = Form::get_form_settings($form_id);
             $form_settings = json_decode((string) ($all_form_settings['form_builder_json'] ?? ''), true);
             self::set_form_settings(is_array($form_settings) ? $form_settings : []);
@@ -146,10 +153,12 @@ class FormMetaBox
 
         $value = get_post_meta($post_id, $field['name'], true);
 
-        if (empty($value)) {
+        // "0" is a value (a number or text field), only missing values are skipped
+        if ($value === '' || $value === [] || $value === false || $value === null) {
             return;
         }
 
+        $raw_value = $value;
         if (is_array($value)) {
             $value = json_encode($value, JSON_PRETTY_PRINT);
         }
@@ -157,15 +166,31 @@ class FormMetaBox
         $label = $field['label'] ?? __('Untitled Field', 'front-editor');
         $style = 'display: flex;align-items: center;gap: 10px;';
 
+        // own prefix: the post screen also sends content, excerpt, _regular_price and others under their plain names
         printf(
-            '<div style="%s"><div style="width: 200px;"><p><strong>%s:</strong></p><small>%s</small></div> <textarea class="large-text" name="%s" id="%s">%s</textarea></div>',
+            '<div style="%s"><div style="width: 200px;"><p><strong>%s:</strong></p><small>%s</small></div> <textarea class="large-text" name="%s[%s]" id="%s">%s</textarea></div>',
             $style,
             esc_html($label),
             esc_attr($field['name']),
+            self::INPUT_NAME,
             esc_attr($field['name']),
-            esc_attr($field['name']),
+            esc_attr('fus-meta-' . $field['name']),
             esc_textarea($value)
         );
+
+        // file fields keep attachment ids: show the files themselves
+        if (($field['type'] ?? '') === 'file' && is_array($raw_value)) {
+            $links = [];
+            foreach ($raw_value as $attachment_id) {
+                $url = wp_get_attachment_url((int) $attachment_id);
+                if ($url) {
+                    $links[] = sprintf('<a href="%s" target="_blank" rel="noopener">%s</a>', esc_url($url), esc_html(wp_basename($url)));
+                }
+            }
+            if ($links) {
+                printf('<p style="margin-left: 210px;">%s</p>', implode(', ', $links));
+            }
+        }
     }
 
     /**
@@ -189,30 +214,36 @@ class FormMetaBox
             return;
         }
 
-        // Process each form field in settings
-        $form_fields = self::$form_settings;
+        // Fields of the post's form: the meta box output that fills self::$form_settings
+        // does not run in the save request
+        $all_form_settings = Form::get_form_settings((int) get_post_meta($post_id, 'BFE_the_post_edited_by', true));
+        $form_fields = json_decode((string) ($all_form_settings['form_builder_json'] ?? ''), true);
 
-        if (!empty($form_fields)) {
-            foreach ($form_fields as $field) {
-                $field_name = $field['name'] ?? null;
+        $submitted = isset($_POST[self::INPUT_NAME]) && is_array($_POST[self::INPUT_NAME]) ? wp_unslash($_POST[self::INPUT_NAME]) : [];
+        if (!$submitted || empty($form_fields) || !is_array($form_fields)) {
+            return;
+        }
 
-                // Skip if field name is not set or empty
-                if (empty($field_name) || !isset($_POST[$field_name])) {
+        foreach ($form_fields as $field) {
+            $field_name = $field['name'] ?? null;
+            // only fields of the post's form that the box showed
+            if (empty($field_name) || !isset($submitted[$field_name]) || !is_string($submitted[$field_name])) {
+                continue;
+            }
+
+            $new_value = $submitted[$field_name];
+            $old_value = get_post_meta($post_id, $field_name, true);
+
+            // values stored as lists are edited as JSON: a broken JSON writes nothing
+            if (is_array($old_value)) {
+                $new_value = json_decode($new_value, true);
+                if (!is_array($new_value)) {
                     continue;
                 }
+            }
 
-                $new_value = $_POST[$field_name];
-                $old_value = get_post_meta($post_id, $field_name, true);
-
-                // Convert array to JSON if the old value was JSON
-                if (is_array($old_value) && !is_array($new_value)) {
-                    $new_value = json_decode($new_value, true);
-                }
-
-                // Update meta only if the new value is different from the old value
-                if ($new_value !== $old_value) {
-                    update_post_meta($post_id, $field_name, $new_value);
-                }
+            if ($new_value !== $old_value) {
+                update_post_meta($post_id, $field_name, wp_slash($new_value));
             }
         }
     }

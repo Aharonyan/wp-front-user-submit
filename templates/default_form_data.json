@@ -10,7 +10,7 @@
         },
         {
             "type": "featured_image",
-            "required": true,
+            "required": false,
             "label": "Featured Image",
             "wp_media_uploader": false
         },
@@ -20,17 +20,7 @@
             "label": "Categories",
             "order": "asc",
             "multiple": false,
-            "show_empty": false,
-            "add_new": false,
-            "hierarchically": false
-        },
-        {
-            "type": "tax_post_tag",
-            "required": false,
-            "label": "Tags",
-            "order": "asc",
-            "multiple": false,
-            "show_empty": false,
+            "show_empty": true,
             "add_new": false,
             "hierarchically": false
         },

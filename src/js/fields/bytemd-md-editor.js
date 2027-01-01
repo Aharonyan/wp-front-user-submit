@@ -21,6 +21,11 @@ $('.md-editor').each((i, val) => {
     plugins
   }
 
+  // the field's placeholder is a hint shown while the editor is empty
+  if (textarea.attr('placeholder')) {
+    props.placeholder = textarea.attr('placeholder')
+  }
+
   if(lang === 'ru_RU'){
     props.locale = byte_ru
   }

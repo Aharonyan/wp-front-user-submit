@@ -509,16 +509,21 @@ class SavePost {
         }
         /**
          * Adding post thumbnail
+         *
+         * Only a form with a featured image field may set or remove it: editing a post
+         * through a form without that field keeps the post's featured image.
          */
-        $thumb_img_id = ( isset( $_POST['thumb_img_id'] ) ? intval( sanitize_text_field( $_POST['thumb_img_id'] ) ) : 0 );
-        $thumb_exist = ( isset( $_POST['thumb_exist'] ) ? intval( sanitize_text_field( $_POST['thumb_exist'] ) ) : 0 );
-        if ( !$thumb_img_id ) {
-            self::add_post_thumbnail( $post_id, self::fe_sanitize_image() ?? '', $thumb_exist );
-        } elseif ( $thumb_img_id !== (int) get_post_thumbnail_id( $post_id ) && self::can_use_attachment( $thumb_img_id ) && wp_attachment_is_image( $thumb_img_id ) ) {
-            set_post_thumbnail( $post_id, $thumb_img_id );
+        if ( !empty( Form::get_fields_of_type( $form_id, 'featured_image' ) ) ) {
+            $thumb_img_id = ( isset( $_POST['thumb_img_id'] ) ? intval( sanitize_text_field( $_POST['thumb_img_id'] ) ) : 0 );
+            $thumb_exist = ( isset( $_POST['thumb_exist'] ) ? intval( sanitize_text_field( $_POST['thumb_exist'] ) ) : 0 );
+            if ( !$thumb_img_id ) {
+                self::add_post_thumbnail( $post_id, self::fe_sanitize_image() ?? '', $thumb_exist );
+            } elseif ( $thumb_img_id !== (int) get_post_thumbnail_id( $post_id ) && self::can_use_attachment( $thumb_img_id ) && wp_attachment_is_image( $thumb_img_id ) ) {
+                set_post_thumbnail( $post_id, $thumb_img_id );
+            }
         }
         $update_message = ( isset( $form_settings['update_message'] ) ? $form_settings['update_message'] : __( 'Post updated', 'front-editor' ) );
-        $post_added_message = ( isset( $form_settings['post_added_message'] ) ? $form_settings['post_added_message'] : __( 'New post created', 'front-editor' ) );
+        $post_added_message = self::post_added_message( $form_settings, $post_id );
         self::assign_form_to_post( $post_id, $form_id, $is_new_post );
         if ( $page_id ) {
             update_post_meta( $post_id, 'fus_post_created_from_page', $page_id );
@@ -537,7 +542,27 @@ class SavePost {
             'post_status' => get_post_status( $post_id ),
             'message'     => ( $is_new_post ? $post_added_message : $update_message ),
             'redirect_to' => ( $is_new_post ? apply_filters( 'bfe_ajax_after_successfully_post_redirect', $post_id, $form_id ) : apply_filters( 'bfe_ajax_after_successfully_post_edited', $post_id, $form_id ) ),
+            'is_guest'    => !is_user_logged_in(),
         ] );
+    }
+
+    /**
+     * Message for a new post. The form settings page saves the default text into the form, so
+     * the default (in English or translated) counts as "not set": a visitor without an account
+     * whose post waits for review then learns that instead of "New post created".
+     *
+     * @param array $form_settings
+     * @param int   $post_id
+     * @return string
+     */
+    public static function post_added_message( $form_settings, $post_id ) {
+        $default = __( 'New post created', 'front-editor' );
+        $message = trim( (string) ($form_settings['post_added_message'] ?? '') );
+        $is_default = $message === '' || $message === 'New post created' || $message === $default;
+        if ( $is_default && !is_user_logged_in() && get_post_status( $post_id ) === 'pending' ) {
+            return __( 'Your post has been sent and will appear after review.', 'front-editor' );
+        }
+        return ( $is_default ? $default : $form_settings['post_added_message'] );
     }
 
     /**
@@ -593,7 +618,7 @@ class SavePost {
             wp_send_json_error( $post_id->get_error_message() );
         }
         if ( empty( $post_id ) ) {
-            wp_send_json_error( __( 'No post created.', 'front_editor' ) );
+            wp_send_json_error( __( 'No post created.', 'front-editor' ) );
         }
         return $post_id;
     }
@@ -661,6 +686,7 @@ class SavePost {
      * @return void
      */
     public static function post_thumb_uploading_image( \WP_REST_Request $request ) {
+        self::check_file_upload_error( $_FILES['image']['error'] ?? UPLOAD_ERR_OK );
         $image = self::fe_sanitize_image();
         $image_url = ( isset( $_POST['image_url'] ) ? esc_url( $_POST['image_url'] ) : null );
         if ( !empty( $image_url ) ) {
@@ -679,6 +705,29 @@ class SavePost {
         wp_send_json_success( [
             'url' => $upload_data['upload']['url'],
             'id'  => $upload_data['attach_id'],
+        ] );
+    }
+
+    /**
+     * Stop with the real reason when PHP did not take the uploaded file
+     *
+     * Without it the file is empty and the visitor reads "Image type is not supported".
+     *
+     * @param int $error $_FILES[...]['error'].
+     * @return void
+     */
+    public static function check_file_upload_error( $error ) {
+        $error = (int) $error;
+        if ( UPLOAD_ERR_OK === $error ) {
+            return;
+        }
+        if ( UPLOAD_ERR_INI_SIZE === $error || UPLOAD_ERR_FORM_SIZE === $error ) {
+            wp_send_json_error( [
+                'message' => sprintf( __( 'The image is too large. Maximum file size: %s.', 'front-editor' ), size_format( wp_max_upload_size() ) ),
+            ] );
+        }
+        wp_send_json_error( [
+            'message' => __( 'The image could not be uploaded, please try again.', 'front-editor' ),
         ] );
     }
 
@@ -991,6 +1040,10 @@ class SavePost {
             return false;
         }
         if ( $insert_post_redirect === 'post' ) {
+            // a visitor without an account would get "page not found" for a pending post
+            if ( !is_user_logged_in() && !is_post_publicly_viewable( $post_id ) ) {
+                return false;
+            }
             return get_post_permalink( $post_id );
         }
         if ( filter_var( $redirect_url, FILTER_VALIDATE_URL ) === false ) {

@@ -96,7 +96,8 @@ class TaxonomiesFields
                     ],
                     'show_empty' => [
                         'label' => __('Show empty', 'front-editor'),
-                        'value' => false,
+                        // new fields list terms without posts too: on a new site every term is empty
+                        'value' => true,
                         'type' => 'checkbox',
                     ],
                     'add_new' => [

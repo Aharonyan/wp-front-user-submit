@@ -18,14 +18,32 @@ import { track_upload } from '../inc/pending-uploads';
         }
     }
 
+    /**
+     * Show why the image was not taken and let the visitor pick the same file again
+     */
+    function showUploadError(message) {
+        const error_box = document.querySelector('.fus-form .thumb-error-message');
+        if (error_box) {
+            error_box.textContent = message || fe_data.post_thumb.upload_error || fe_data.translations.default_error_message;
+        }
+        $('#img_inp').val('');
+    }
+
     $("#img_inp").change(function (e) {
         var img = this,
             show_loading = document.querySelector('.image_loader .fus-loader');
+        if (!this.files || !this.files[0]) {
+            return;
+        }
         const formData = new FormData();
         formData.append('image', document.querySelector('#img_inp').files[0])
         formData.append('form_id', fe_data.form_id)
 
-        show_loading.classList.toggle("active");
+        const error_box = document.querySelector('.fus-form .thumb-error-message');
+        if (error_box) {
+            error_box.textContent = '';
+        }
+        show_loading.classList.add("active");
 
         formData.append('x-wp-nonce', fe_data.nonce)
         // the form waits until the image id is in the form when it is sent before the upload is done
@@ -36,17 +54,23 @@ import { track_upload } from '../inc/pending-uploads';
                 'X-WP-Nonce': fe_data.nonce
             }
         })
-        .then(response => response.json())
-        .then(response => {
-            if (response.success) {
-                $('#thumb_img_id').val(response.data.id)
+        .then(response => response.json().then(data => ({ status: response.status, data })))
+        .then(({ status, data }) => {
+            if (data.success) {
+                $('#thumb_img_id').val(data.data.id)
                 readURL(img);
+            } else if (status === 200 || status === 429) {
+                // the plugin's own message (image type, size, too many uploads)
+                showUploadError((data.data && data.data.message) || data.message);
             } else {
-                console.log(response)
+                // too large for the server (it drops the whole request), session expired
+                showUploadError();
             }
-            show_loading.classList.toggle("active");
-        }).catch((response) => {
-            show_loading.classList.toggle("active");
+            show_loading.classList.remove("active");
+        }).catch(() => {
+            // not JSON: the web server refused the request (413) or failed
+            showUploadError();
+            show_loading.classList.remove("active");
         }))
     });
 

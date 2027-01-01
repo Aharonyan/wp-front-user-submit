@@ -13,6 +13,28 @@ export default (form, $, SlimSelect, Swal) => {
         loaders = currentForm.querySelectorAll('.fus-form-block-header .fus-loader');
 
     let saving = false;
+    // text the visitor typed and has not saved yet: the browser asks before the page is left
+    let has_unsaved_changes = false;
+    // only the visitor's own input: scripts (select boxes, upload fields) also fire change while they start
+    const mark_changed = (event) => {
+        if (event.isTrusted) {
+            has_unsaved_changes = true;
+        }
+    };
+    currentForm.addEventListener('input', mark_changed);
+    currentForm.addEventListener('change', mark_changed);
+    // TinyMCE types in an iframe (tinymce.js)
+    currentForm.addEventListener('fus-editor-changed', () => {
+        has_unsaved_changes = true;
+    });
+    window.addEventListener('beforeunload', (event) => {
+        if (has_unsaved_changes) {
+            event.preventDefault();
+            event.returnValue = '';
+        }
+    });
+    // a visitor without an account sends each post once, the next one starts on a new page
+    let sent = false;
 
     // A sticky top bar (Modern design) steps back once the bottom bar is on the screen,
     // so the two never cover each other
@@ -65,7 +87,7 @@ export default (form, $, SlimSelect, Swal) => {
     };
 
     const submit = async (save_to_draft, button) => {
-        if (saving) {
+        if (saving || sent) {
             return;
         }
 
@@ -79,7 +101,6 @@ export default (form, $, SlimSelect, Swal) => {
 
         try {
             window.fe_hooks.do_action('on_post_form_save')
-            await save_editors()
             // a file that is still uploading has no id yet: wait for it instead of leaving it out
             if (has_pending_uploads(currentForm)) {
                 show_message('warning', fe_data.translations.uploads_pending)
@@ -88,6 +109,8 @@ export default (form, $, SlimSelect, Swal) => {
                 show_message('error', fe_data.translations.upload_failed)
                 return;
             }
+            // after the uploads: an EditorJS image block has its URL only when its upload is done
+            await save_editors()
             // every empty required field is shown at once, before anything is sent
             if (!validate_required_fields(currentForm)) {
                 show_message('error', fe_data.translations.required_fields)
@@ -150,6 +173,7 @@ export default (form, $, SlimSelect, Swal) => {
         formData.append('x-wp-nonce', fe_data.nonce)
 
         let data;
+        let status = 0;
         try {
             const response = await fetch(fe_data.rest_url_update_form, {
                 method: 'POST',
@@ -158,7 +182,9 @@ export default (form, $, SlimSelect, Swal) => {
                     'X-WP-Nonce': fe_data.nonce
                 }
             });
-            data = await response.json();
+            status = response.status;
+            // a security plugin or the host firewall may answer with its own HTML page
+            data = await response.json().catch(() => null);
         } finally {
             reset_captchas();
         }
@@ -167,12 +193,31 @@ export default (form, $, SlimSelect, Swal) => {
         clear_field_errors(currentForm);
 
         if (!data || !data.success) {
-            show_message('error', data?.data?.message)
+            if ((status === 401 || status === 403) && ['rest_forbidden', 'rest_cookie_invalid_nonce'].includes(data?.code)) {
+                // WordPress refused the request itself: logged out or the page is too old.
+                // The text stays in the form, the visitor can log in in another tab and send it again.
+                show_message('error', fe_data.is_user_logged_in ? fe_data.translations.session_expired : fe_data.translations.page_expired)
+            } else if (!data || status === 401 || status === 403) {
+                // another plugin or the host blocked the request (REST API switched off, firewall)
+                show_message('error', fe_data.translations.request_blocked)
+            } else {
+                // the plugin sends {data: {message}}, some errors {data: "text"}, WordPress errors {message}
+                show_message('error', typeof data?.data === 'string' ? data.data : (data?.data?.message || data?.message))
+            }
             highlight_field(data?.data?.field)
             return false;
         }
 
+        has_unsaved_changes = false;
+
         const saved = data.data;
+        const redirects = window.fus_is_valid_url(saved.redirect_to);
+
+        // A visitor without an account can never edit the post: no edit mode for them
+        if (saved.is_guest && !redirects) {
+            show_sent(saved);
+            return false;
+        }
 
         // the preview button appears once the post exists
         currentForm.querySelectorAll('.fus-view-page').forEach((link) => {
@@ -187,7 +232,7 @@ export default (form, $, SlimSelect, Swal) => {
 
         show_message(saved.message_type || 'success', saved.message)
 
-        if (window.fus_is_valid_url(saved.redirect_to)) {
+        if (redirects) {
             window.location.replace(saved.redirect_to);
             return true;
         }
@@ -201,6 +246,57 @@ export default (form, $, SlimSelect, Swal) => {
         update_url_param('post_id', saved.post_id)
 
         return false;
+    }
+
+    /**
+     * A visitor without an account sent the post: the form makes way for the message and
+     * a link to an empty form. A new page load starts captchas, editors and uploads over.
+     *
+     * @param {Object} saved answer of the server.
+     */
+    function show_sent(saved) {
+        sent = true;
+
+        let message = currentForm.querySelector('#fus-message-wrap');
+        if (!message) {
+            // messages are set to show as pop-ups, this one has to stay on the page
+            message = document.createElement('div');
+            message.id = 'fus-message-wrap';
+            message.setAttribute('role', 'status');
+        }
+
+        // the same markup as the form buttons, so the link looks like them in every design
+        const actions = document.createElement('div');
+        actions.className = 'fus-form-block-header fus-form-sent-actions';
+        const bar = actions.appendChild(document.createElement('div'));
+        bar.className = 'sub-header';
+        const link = bar.appendChild(document.createElement('a'));
+        link.className = 'editor-button big fus-submit-another fus-button-primary';
+        link.href = empty_form_url();
+        link.textContent = fe_data.translations.submit_another;
+        // the button colors of the form
+        const button_style = submit_buttons[0]?.getAttribute('style');
+        if (button_style) {
+            link.setAttribute('style', button_style);
+        }
+
+        currentForm.append(message, actions);
+        message.classList.remove('error', 'success', 'warning');
+        message.classList.add(saved.message_type || 'success');
+        message.innerHTML = saved.message || fe_data.translations.post_sent;
+        currentForm.classList.add('fus-sent');
+        message.scrollIntoView({ block: 'center' });
+        link.focus({ preventScroll: true });
+    }
+
+    /**
+     * @return {string} this page without the post in its address
+     */
+    function empty_form_url() {
+        const url = new URL(window.location.href);
+        url.searchParams.delete('post_id');
+        url.hash = '';
+        return url.toString();
     }
 
     /**
@@ -280,7 +376,8 @@ export default (form, $, SlimSelect, Swal) => {
                 icon: type,
                 html: message,
                 showConfirmButton: false,
-                timer: 2500
+                timer: 2500,
+                customClass: { popup: 'fus-swal-toast' }
             })
         } else {
             // the message box of this form, there may be more forms on the page

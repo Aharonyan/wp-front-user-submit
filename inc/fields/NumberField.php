@@ -47,7 +47,9 @@ class NumberField
             if (!$settings) {
                 continue;
             }
-            if (empty($value) && !empty($settings['required'])) {
+            // "0" is a value: empty() would call it missing
+            $is_blank = !is_scalar($value) || trim((string) $value) === '';
+            if ($is_blank && !empty($settings['required'])) {
                 $message = __('Please add number field', 'front-editor');
                 if (isset($settings['required_error_text']) && !empty($settings['required_error_text'])) {
                     $message = $settings['required_error_text'];
@@ -55,7 +57,7 @@ class NumberField
                 wp_send_json_error(['field' => $name, 'message' => $message]);
             }
 
-            if((empty($value) && !empty($settings['required'])) || (!is_numeric($value) && !empty($settings['required']))){
+            if (!is_numeric($value) && !empty($settings['required'])) {
                 $message = __('Please add correct number field', 'front-editor');
                 wp_send_json_error(['field' => $name, 'message' => $message]);
             }

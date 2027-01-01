@@ -186,7 +186,20 @@
         border: 1px solid var(--fus-clean-border);
         border-radius: var(--fus-clean-radius);
         box-shadow: none;
+    }
+
+    // The toolbars of Markdown and TinyMCE have a background: round them with the frame
+    .bytemd,
+    .wp-editor-wrap {
         overflow: hidden;
+    }
+
+    // EditorJS draws its "+" and block menu left of the text, outside its own box: no clipping,
+    // and room inside the frame for them on wide screens (narrow editors put them on the right)
+    @media (min-width: 782px) {
+        .EditorJS-editor {
+            padding-left: 44px;
+        }
     }
 
     // SlimSelect (categories, tags, selects)

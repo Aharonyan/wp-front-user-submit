@@ -1,4 +1,4 @@
-<div class="textarea-field <?= esc_attr($field['name']) ?> tinymce">
+<div class="textarea-field <?= esc_attr($field['name']) ?> tinymce"<?= !empty($field['placeholder']) ? sprintf(' data-placeholder="%s"', esc_attr($field['placeholder'])) : '' ?>>
     <?php
     $field_name = $field['name'];
     $field_label = $field['label'];

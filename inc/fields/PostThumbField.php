@@ -149,10 +149,14 @@ class PostThumbField {
         $form_settings = get_post_meta( $attributes['id'], 'fe_form_settings', true );
         $settings = Form::get_form_field_settings( self::$field_type, $attributes['id'] );
         $data['post_thumb']['wp_media_uploader'] = ( isset( $settings['wp_media_uploader'] ) ? sanitize_text_field( $settings['wp_media_uploader'] ) : 0 );
-        if ( Editor::guest_posting_enabled( $form_settings ) && !is_user_logged_in() ) {
+        // guests and roles that may not upload to the Media Library use the simple uploader
+        if ( Editor::guest_posting_enabled( $form_settings ) && !is_user_logged_in() || !current_user_can( 'upload_files' ) ) {
             $data['post_thumb']['wp_media_uploader'] = 0;
         }
         $data['post_thumb']['max_file_size'] = ( isset( $settings['max_file_size'] ) ? sanitize_text_field( $settings['max_file_size'] ) : 10 );
+        // shown when the server refuses the upload without a message of the plugin (file larger than the server takes)
+        /* translators: %s: maximum upload size, e.g. 2 MB */
+        $data['post_thumb']['upload_error'] = sprintf( __( 'The image could not be uploaded. Maximum file size: %s.', 'front-editor' ), size_format( wp_max_upload_size() ) );
         return $data;
     }
 

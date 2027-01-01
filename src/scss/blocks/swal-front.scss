@@ -1,10 +1,8 @@
-body.page {
-    .swal2-popup {
-        display: flex;
-        width: 20em;
-        font-size: 0.5em;
-        padding: 0px;
-        margin: 0;
-        font-size: 11px;
-    }
+// only the small message of our form: other plugins' SweetAlert windows on the page keep their size
+.swal2-popup.fus-swal-toast {
+    display: flex;
+    width: 20em;
+    padding: 0px;
+    margin: 0;
+    font-size: 11px;
 }

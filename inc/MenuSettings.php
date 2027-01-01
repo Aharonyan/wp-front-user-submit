@@ -333,6 +333,9 @@ class MenuSettings
 		$field_name = 'registration_email';
 		add_settings_field($field_name, __('Email', 'front-editor'), [__CLASS__, 'registration_email_field'], $page, $option_group_reg_section, ['field_name' => $field_name, 'name' => $option_name_reg, 'option' => $option_value]);
 
+		$field_name = 'registration_wp_checks';
+		add_settings_field($field_name, __('Spam protection', 'front-editor'), [__CLASS__, 'registration_wp_checks_field'], $page, $option_group_reg_section, ['field_name' => $field_name, 'name' => $option_name_reg, 'option' => $option_value]);
+
 		$field_name = 'registration_redirect';
 		add_settings_field($field_name, __('Redirect', 'front-editor'), [__CLASS__, 'registration_redirect_field'], $page, $option_group_reg_section, ['field_name' => $field_name, 'name' => $option_name_reg, 'option' => $option_value]);
 
@@ -736,6 +739,25 @@ class MenuSettings
 			$placeholder = home_url('user_admin');
 			printf('<p><input style="width: 300px;" type="url" id="%s" name="%s[%s][link]" value="%s" placeholder="%s"><div>%s</div></p>', $field_name, $args['name'], $field_name, $redirect, $placeholder, $description);
 		}
+	}
+
+	/**
+	 * Run the checks of the WordPress registration form (captcha and anti-spam plugins) on our form.
+	 * The hidden '0' keeps "off" stored when the box is cleared.
+	 */
+	public static function registration_wp_checks_field($args)
+	{
+		$field_name = $args['field_name'];
+		$checked = (($args['option'][$field_name] ?? '0') === '1');
+		printf('<input type="hidden" name="%s[%s]" value="0">', esc_attr($args['name']), esc_attr($field_name));
+		printf(
+			'<label><input type="checkbox" id="%1$s" name="%2$s[%1$s]" value="1" %3$s> %4$s</label><p class="description">%5$s</p>',
+			esc_attr($field_name),
+			esc_attr($args['name']),
+			checked($checked, true, false),
+			esc_html__('Run the checks of the WordPress registration form', 'front-editor'),
+			esc_html__('Captcha and anti-spam plugins that protect the WordPress registration page also check this form. Turn it off if such a plugin refuses every registration here.', 'front-editor')
+		);
 	}
 
 	public static function login_remember_me_field($args)

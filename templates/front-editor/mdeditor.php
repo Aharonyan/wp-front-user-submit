@@ -27,7 +27,7 @@ $label_id = fus_field_html_id($attributes, $field['name'], 'label');
         <label id="<?= esc_attr($label_id) ?>" class="md-editor-label"><?= esc_html($field['label']) ?> <?= $required ?></label>
     <?php endif; ?>
     <div class="md-editor" id="<?= esc_attr($field['name']) ?>" locale="<?= esc_attr(get_locale()) ?>" role="group"<?= isset($field['label']) ? sprintf(' aria-labelledby="%s"', esc_attr($label_id)) : '' ?>></div>
-    <textarea id="<?= esc_attr($field['name'] . '-textarea') ?>" type="hidden" class="editor-textarea" name="<?= esc_attr(sprintf('md_editor[%s]', $field['name'])) ?>"><?= esc_textarea((string) $content) ?></textarea>
+    <textarea id="<?= esc_attr($field['name'] . '-textarea') ?>" type="hidden" class="editor-textarea" name="<?= esc_attr(sprintf('md_editor[%s]', $field['name'])) ?>"<?= !empty($field['placeholder']) ? sprintf(' placeholder="%s"', esc_attr($field['placeholder'])) : '' ?>><?= esc_textarea((string) $content) ?></textarea>
     <?php if (isset($field['description'])): ?>
         <p class="fus-custom-field-description <?= esc_attr($field['name']) ?>"><?= esc_html($field['description']) ?></p>
     <?php endif; ?>

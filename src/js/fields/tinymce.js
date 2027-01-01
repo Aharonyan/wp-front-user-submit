@@ -25,16 +25,49 @@ export function syncTinyMceFields(container = document) {
     });
 }
 
+/**
+ * The field's placeholder as a grey hint inside the empty editor (WordPress ships TinyMCE 4,
+ * which has no placeholder option). It is never part of the content.
+ */
+const showPlaceholder = (editor, text) => {
+    const update = () => {
+        const body = editor.getBody();
+        if (body) {
+            body.classList.toggle('fus-tinymce-empty', editor.dom.isEmpty(body));
+        }
+    };
+    const start = () => {
+        editor.getBody().setAttribute('data-placeholder', text);
+        editor.dom.addStyle('body.fus-tinymce-empty::before{content:attr(data-placeholder);color:#8c8f94;position:absolute;pointer-events:none;}');
+        update();
+    };
+    // editors that loaded before this script ran have fired "init" already
+    if (editor.initialized) {
+        start();
+    } else {
+        editor.on('init', start);
+    }
+    editor.on('input change keyup SetContent undo redo', update);
+};
+
 export default ($) => {
     const watch = (editor) => {
         const textarea = editor && editor.id ? document.getElementById(editor.id) : null;
         if (!textarea || !textarea.closest('.textarea-field.tinymce')) {
             return;
         }
+        const placeholder = textarea.closest('.textarea-field.tinymce').dataset.placeholder;
+        if (placeholder) {
+            showPlaceholder(editor, placeholder);
+        }
         let timer = null;
         editor.on('change input undo redo', () => {
             clearTimeout(timer);
-            timer = setTimeout(() => syncTinyMceFields(textarea.closest('.textarea-field.tinymce')), SYNC_DELAY_MS);
+            timer = setTimeout(() => {
+                syncTinyMceFields(textarea.closest('.textarea-field.tinymce'));
+                // the editor is in an iframe: tell the form that the text changed
+                textarea.dispatchEvent(new CustomEvent('fus-editor-changed', { bubbles: true }));
+            }, SYNC_DELAY_MS);
         });
     };
 

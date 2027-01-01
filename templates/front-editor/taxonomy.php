@@ -84,27 +84,22 @@ if (isset($field['required'])) {
     <option data-placeholder="true"></option>
     <?php
 
-    foreach ($term_hierarchy as $optgroup) {
-        $term_id = (int) $optgroup->term_id;
-        printf(
-            '<option %s value="%s" %s>%s</option>',
-            in_array($term_id, $has_terms) ? 'selected' : '',
-            $term_id,
-            $hierarchically ? 'class="optionGroup"' : '',
-            esc_html($optgroup->name)
-        );
-        foreach ($optgroup->children as $term) {
+    // the whole tree: top level terms, their children and any deeper level
+    $print_terms = function ($terms, $depth) use (&$print_terms, $has_terms, $hierarchically) {
+        foreach ($terms as $term) {
             $term_id = (int) $term->term_id;
-
+            $class = $depth === 0 ? 'optionGroup' : 'optionChild';
             printf(
                 '<option %s value="%s" %s>%s</option>',
                 in_array($term_id, $has_terms) ? 'selected' : '',
                 $term_id,
-                $hierarchically ? 'class="optionChild"' : '',
-                esc_html($term->name)
+                $hierarchically ? sprintf('class="%s"', $class) : '',
+                esc_html(($hierarchically && $depth > 1 ? str_repeat('– ', $depth - 1) : '') . $term->name)
             );
+            $print_terms($term->children ?? [], $depth + 1);
         }
-    }
+    };
+    $print_terms($term_hierarchy, 0);
 
     ?>
     </select>

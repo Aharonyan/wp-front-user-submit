@@ -11,6 +11,7 @@
         ?>
     </h2>
 
+    <?php do_action('bfe_post_forms_list_top'); ?>
 
     <div class="list-table-wrap fe-post-form-wrap">
         <div class="list-table-inner fe-post-form-wrap-inner">

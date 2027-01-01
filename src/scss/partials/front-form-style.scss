@@ -10,6 +10,11 @@ $error_color: #ff9494;
         display: none;
     }
 
+    // a visitor without an account sent the post: only the message and "Submit another" stay
+    &.fus-sent > :not(#fus-message-wrap):not(.fus-form-sent-actions) {
+        display: none !important;
+    }
+
     .editor-button {
         &.hide {
             display: none;

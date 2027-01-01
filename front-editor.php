@@ -15,7 +15,7 @@
  * Requires PHP: 7.4
  * License: GPLv2 or later
  * License URI: http://www.gnu.org/licenses/gpl-2.0.html
- * Version: 5.4.2
+ * Version: 5.5.0
  */
 // Exit if accessed directly
 defined( 'ABSPATH' ) || exit;
@@ -23,6 +23,7 @@ define( 'FUS__PLUGIN_FILE', __FILE__ );
 define( 'FUS__PLUGIN_DIR', plugin_dir_path( FUS__PLUGIN_FILE ) );
 define( 'FUS__PLUGIN_URL', plugin_dir_url( __FILE__ ) );
 require_once FUS__PLUGIN_DIR . '/inc/DemoData.php';
+require_once FUS__PLUGIN_DIR . '/inc/Uninstall.php';
 /**
  * On plugin activate
  *
@@ -77,6 +78,10 @@ if ( function_exists( 'fe_fs' ) ) {
         fe_fs();
         // Signal that SDK was initiated.
         do_action( 'fe_fs_loaded' );
+        // clean up when the plugin is deleted (no uninstall.php: it would stop the Freemius uninstall feedback)
+        fe_fs()->add_action( 'after_uninstall', ['\\BFE\\Uninstall', 'run'] );
     }
 }
+// loaded here, not on init: it has to see the activation of a new install
+require_once FUS__PLUGIN_DIR . '/inc/GettingStarted.php';
 require_once __DIR__ . '/FrontUserSubmit.php';

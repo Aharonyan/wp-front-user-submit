@@ -56,15 +56,8 @@ class UserAdmin
         $user_can = current_user_can('edit_others_posts') ? true : false;
         $current_url = self::get_current_url();
 
-        if (!empty($atts)) {
-            $count = ($atts['count']) ? intval($atts['count']) : 6;
-        }
-
-        if (empty($atts)) {
-            if (!isset($atts['count'])) {
-                $count = 6;
-            }
-        }
+        // the shortcode may have other attributes and no count
+        $count = !empty($atts['count']) ? intval($atts['count']) : 6;
 
         $args = [
             'posts_per_page' => $count,

@@ -1,0 +1,112 @@
+/* "Getting started" panel on the Post Forms list, wp-admin colors and sizes */
+
+/* as wide as the forms list below it */
+.fus-gs {
+  margin: 12px 0 4px;
+  background: #fff;
+  border: 1px solid #c3c4c7;
+  box-shadow: 0 1px 1px rgba(0, 0, 0, 0.04);
+}
+
+.fus-gs-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 12px;
+  padding: 12px 16px;
+  border-bottom: 1px solid #c3c4c7;
+}
+
+.fus-gs-header h2 {
+  margin: 0;
+  padding: 0;
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+.fus-gs-progress {
+  color: #50575e;
+}
+
+.fus-gs-hide {
+  margin-left: auto;
+}
+
+.fus-gs-all-set {
+  margin: 0;
+  padding: 12px 16px;
+}
+
+.fus-gs-steps {
+  margin: 0;
+  list-style: none;
+}
+
+.fus-gs-step {
+  display: flex;
+  gap: 12px;
+  margin: 0;
+  padding: 12px 16px;
+  border-bottom: 1px solid #f0f0f1;
+}
+
+.fus-gs-step:last-child {
+  border-bottom: 0;
+}
+
+.fus-gs-mark {
+  flex: 0 0 22px;
+  box-sizing: border-box;
+  width: 22px;
+  height: 22px;
+  border: 1px solid #8c8f94;
+  border-radius: 50%;
+  color: #50575e;
+  font-size: 12px;
+  line-height: 20px;
+  text-align: center;
+}
+
+.fus-gs-step.is-done .fus-gs-mark {
+  border: 0;
+  color: #008a20;
+}
+
+.fus-gs-step.is-done .fus-gs-mark .dashicons {
+  width: 22px;
+  height: 22px;
+  font-size: 22px;
+}
+
+.fus-gs-body {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.fus-gs-body h3 {
+  margin: 2px 0 4px;
+  font-size: 13px;
+}
+
+.fus-gs-body p {
+  margin: 0;
+  color: #50575e;
+}
+
+.fus-gs-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  margin-top: 8px;
+}
+
+.fus-gs-actions form {
+  margin: 0;
+}
+
+/* long labels wrap inside their button on narrow screens */
+.fus-gs-actions .button {
+  height: auto;
+  white-space: normal;
+}

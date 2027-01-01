@@ -48,6 +48,8 @@ import AlignmentTuneTool from 'editorjs-text-alignment-blocktune';
 
 import WpBlock, { WP_BLOCK_TYPE } from './editorjs-wp-block';
 
+import { track_upload } from './pending-uploads';
+
 
 export default ($) => {
     var editor_js,
@@ -119,7 +121,8 @@ export default ($) => {
         };
         const editor_settings = editor_data.editor_js[editor_id].settings
         const currentEditorContent = editor_data.editor_js[editor_id].content
-        let active_wp_media_uploader = (editor_data.is_user_logged_in && editor_settings.editor_gallery_plugin) ? true : false;
+        // the gallery opens the WordPress Media Library: users whose role may not upload there get the image block only
+        let active_wp_media_uploader = (editor_data.is_user_logged_in && editor_data.can_use_media_library && editor_settings.editor_gallery_plugin) ? true : false;
 
         return {
             holder: container_id,
@@ -282,7 +285,8 @@ export default ($) => {
                         config: {
                             endpoints: {
                                 byFile: editor_data.rest_url_image,
-                            }
+                            },
+                            uploader: trackedUploader(editor_data.rest_url_image, 'image'),
                         }
                     },
                 }),
@@ -290,7 +294,8 @@ export default ($) => {
                     attaches: {
                         class: AttachesTool,
                         config: {
-                            endpoint: editor_data.rest_url_upload_file
+                            endpoint: editor_data.rest_url_upload_file,
+                            uploader: trackedUploader(editor_data.rest_url_upload_file, 'file'),
                         }
                     }
                 }),
@@ -371,7 +376,8 @@ export default ($) => {
                 formData.append('image_url', url)
             }
 
-            fetch(editor_data.rest_url_post_thumb_uploading_image, {
+            // the form waits for the upload when it is sent before the image is in the editor
+            track_upload(fetch(editor_data.rest_url_post_thumb_uploading_image, {
                 method: 'POST',
                 body: formData,
                 headers: {
@@ -380,13 +386,35 @@ export default ($) => {
             })
                 .then(response => response.json())
                 .then(data => {
-                    if (data.success) {
-                        resolve(data);
-                    } else {
-                        resolve(data);
-                    }
-                }).catch()
+                    resolve(data);
+                }).catch(() => {
+                    // not JSON: the web server refused the file (413) or failed
+                    resolve({ success: false, data: { message: editor_data.translations.upload_failed } });
+                }))
         })
+    }
+
+    /**
+     * Uploader for the carousel and attaches tools: same request as their own one,
+     * but the form waits for it when it is sent before the upload is done
+     *
+     * @param {string} url        upload route with form id and nonce
+     * @param {string} field_name file field name the route reads
+     */
+    function trackedUploader(url, field_name) {
+        return {
+            uploadByFile(file) {
+                const formData = new FormData();
+                formData.append(field_name, file);
+                return track_upload(fetch(url, {
+                    method: 'POST',
+                    body: formData,
+                    headers: { 'X-WP-Nonce': editor_data.nonce },
+                })
+                    .then(response => response.json())
+                    .catch(() => ({ success: 0 })));
+            },
+        };
     }
 
     function wpMediaUploader() {

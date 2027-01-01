@@ -14,3 +14,16 @@
     border: 1px solid #767676;
     border-radius: 3px;
 }
+
+// Minimum keeps the theme's text colour, which is light on dark themes. The EditorJS menus
+// and the SlimSelect list always have a white background, so give them dark text.
+.bfe-editor.no_style {
+    .ce-popover,
+    .ce-inline-toolbar,
+    .ce-conversion-toolbar,
+    .ce-toolbar__plus,
+    .ce-toolbar__settings-btn,
+    .ss-main .ss-content {
+        color: #1d1d1f;
+    }
+}

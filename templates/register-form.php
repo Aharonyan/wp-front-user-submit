@@ -109,6 +109,19 @@ $design_class = LoginRegisterShortcodes::get_design_css_class($fus_form_design ?
                     autocomplete="url" />
             </div>
 
+            <?php
+            // fields that plugins add to the WordPress registration form (captcha, anti-spam),
+            // only when their answer is checked: a captcha nobody verifies must not be shown
+            if (apply_filters('bfe_register_form_wp_registration_checks', \BFE\LoginRegisterShortcodes::wp_registration_checks_enabled())) {
+                do_action('register_form');
+            }
+            ?>
+
+            <div class="fus-form-group" style="position:absolute;left:-10000px;" aria-hidden="true">
+                <label for="fus_confirm_url_<?php echo $fus_form_id; ?>"><?php _e('Leave this field empty', 'front-editor'); ?></label>
+                <input type="text" name="fus_confirm_url" id="fus_confirm_url_<?php echo $fus_form_id; ?>" value="" tabindex="-1" autocomplete="off" />
+            </div>
+
             <!-- Hidden fields -->
             <input type="hidden" name="fus_action" value="register" />
             <input type="hidden" name="fus_form" value="<?php echo $fus_form_id; ?>" />

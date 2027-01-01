@@ -11,16 +11,23 @@ if (!$attributes['id'] && current_user_can('manage_options')) {
         __('Create New One', 'front-editor')
     );
 }
-$fields_list = json_decode(get_post_meta($attributes['id'], 'formBuilderData', true), true) ?? BFE\Form::get_form_builder_demo_data();
+$fields_list = json_decode(get_post_meta($attributes['id'], 'formBuilderData', true), true);
+if ($fields_list === null && $attributes['id'] && get_post_meta($attributes['id'], 'formBuilderData', true) && current_user_can('manage_options')) {
+    // the saved field list is broken: say so instead of silently showing other fields
+    printf('<div class="fus-info">%s</div>', esc_html__('The fields of this form could not be read, so the demo fields are shown. Open the form in the form builder and save it again.', 'front-editor'));
+}
+$fields_list = $fields_list ?? BFE\Form::get_form_builder_demo_data();
 $form_id = $attributes['id'] ?? 0;
 $form_theme = apply_filters('bfe_form_theme', $form_settings['form_theme'] ?? 'default_2', $form_id);
 $form_control_buttons = $form_settings['control_buttons'] ?? 'bottom';
 $message_place = $form_settings['error_success_messages'] ?? 'bottom';
-$form_css = sprintf('<style>%s</style>', esc_html($form_settings['form_custom_css'] ?? ''));
+// CSS is not HTML: esc_html() broke ">" selectors and quoted url(); no tags may leave the style element
+$form_css = sprintf('<style>%s</style>', str_ireplace('</style', '', wp_strip_all_tags((string) ($form_settings['form_custom_css'] ?? ''))));
 echo $form_css;
 ?>
 
-<form class="fus-form bfe-editor <?= esc_attr($form_theme) ?>" id="fus-form-<?= esc_attr($form_id) ?>" post_id="<?= esc_attr($post_id) ?>" data-required-fields="<?= esc_attr(wp_json_encode(BFE\Editor::required_fields($fields_list))) ?>">
+<?php // the form is sent by front.js; until it runs (delayed JS, slow phone) a click must not reload the page and put the text into the URL ?>
+<form method="post" onsubmit="return false" class="fus-form bfe-editor <?= esc_attr($form_theme) ?>" id="fus-form-<?= esc_attr($form_id) ?>" post_id="<?= esc_attr($post_id) ?>" data-required-fields="<?= esc_attr(wp_json_encode(BFE\Editor::required_fields($fields_list))) ?>">
     <?php
     // EditorJS keeps what it cannot edit as "WordPress block" cards; other editors get the raw HTML
     $is_foreign_post = 'new' !== $post_id && !get_post_meta($post_id, 'BFE_the_post_edited_by', true);
@@ -41,10 +48,11 @@ echo $form_css;
         require fe_template_path('front-form-header.php');
     } ?>
     <div class="hidden-fields">
-        <input type="text" name="post_id" class="fus_post_id" value="<?= $post_id ?>">
-        <input type="text" name="page_id" class="fus_post_id" value="<?= get_the_ID() ?>">
+        <?php // hidden even before the CSS is loaded (classic themes load it in the footer) ?>
+        <input type="hidden" name="post_id" class="fus_post_id" value="<?= esc_attr($post_id) ?>">
+        <input type="hidden" name="page_id" class="fus_post_id" value="<?= esc_attr(get_the_ID()) ?>">
         <?php if ($form_id) : ?>
-            <input type="text" name="form_id" value="<?= $form_id ?>">
+            <input type="hidden" name="form_id" value="<?= esc_attr($form_id) ?>">
         <?php endif; ?>
     </div>
 

@@ -156,9 +156,25 @@ class FusLoginRegisterAjax {
     handleError(form, messageContainer, data) {
         const errorMessage = data.message || this.config.messages?.error || 'An error occurred';
         this.showMessage(messageContainer, 'error', errorMessage);
+        this.resetCaptchas(form);
 
         // Trigger custom event
         this.dispatchCustomEvent('fus:login:error', { form, data });
+    }
+
+    /**
+     * A captcha answer is used up by the server check, so the next try needs a new one
+     */
+    resetCaptchas(form) {
+        try {
+            form.querySelectorAll('.cf-turnstile').forEach((widget) => window.turnstile?.reset?.(widget));
+            form.querySelectorAll('.h-captcha iframe[data-hcaptcha-widget-id]').forEach((frame) => window.hcaptcha?.reset?.(frame.dataset.hcaptchaWidgetId));
+            // reCAPTCHA widgets rendered from the markup are numbered in page order
+            const recaptchas = [...document.querySelectorAll('.g-recaptcha')];
+            form.querySelectorAll('.g-recaptcha').forEach((widget) => window.grecaptcha?.reset?.(recaptchas.indexOf(widget)));
+        } catch (error) {
+            console.warn('Front User Submit: captcha reset failed', error);
+        }
     }
 
     showMessage(container, type, message) {

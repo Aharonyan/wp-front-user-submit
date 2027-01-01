@@ -18,7 +18,8 @@ $is_published = $post_id !== 'new' && get_post_status((int) $post_id) === 'publi
 
 $save_draft_text = !empty($form_settings['save_draft_button_text']) ? $form_settings['save_draft_button_text'] : __('Save Draft', 'front-editor');
 $switch_to_draft_text = __('Switch to draft', 'front-editor');
-$show_save_draft = $form_settings['save_draft'] ?? 'display';
+// a visitor without an account can never reopen a draft
+$show_save_draft = is_user_logged_in() ? ($form_settings['save_draft'] ?? 'display') : 'disable';
 
 $add_new_button = $form_settings['fe_add_new_button'] ?? false;
 $add_new_text = !empty($form_settings['add_new_button_text']) ? $form_settings['add_new_button_text'] : __('Add new', 'front-editor');

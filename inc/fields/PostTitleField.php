@@ -93,7 +93,9 @@ class PostTitleField {
                 ] );
             }
             $post_title = ( isset( $_POST['post_title'] ) && is_scalar( $_POST['post_title'] ) ? sanitize_text_field( wp_unslash( $_POST['post_title'] ) ) : '' );
-            if ( empty( $post_title ) ) {
+            // an optional title may stay empty; a typed title must not be only tags
+            $title_typed = isset( $_POST['post_title'] ) && is_scalar( $_POST['post_title'] ) && trim( (string) $_POST['post_title'] ) !== '';
+            if ( empty( $post_title ) && (!empty( $settings['required'] ) || $title_typed) ) {
                 $message = __( 'Please add correct post title', 'front-editor' );
                 if ( !empty( $settings['not_correct_post_title_text'] ) ) {
                     $message = $settings['not_correct_post_title_text'];
@@ -138,7 +140,10 @@ class PostTitleField {
         $post_id,
         $form_id
     ) {
-        $post_data['post_title'] = $post['post_title'];
+        // a form without a title field (old or imported form) keeps the post's title
+        if ( isset( $post['post_title'] ) ) {
+            $post_data['post_title'] = $post['post_title'];
+        }
         return $post_data;
     }
 

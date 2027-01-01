@@ -88,6 +88,12 @@ class EditorJsField
 
             $data = json_decode(wp_unslash((string) $value), true);
             $blocks = is_array($data) && isset($data['blocks']) && is_array($data['blocks']) ? $data['blocks'] : [];
+
+            // before the post is created: an empty required editor must not leave an empty post behind
+            if (empty($blocks) && !empty($settings['required'])) {
+                wp_send_json_error(['field' => $name, 'message' => !empty($settings['required_error_text']) ? $settings['required_error_text'] : __('Please add content to EditorJS', 'front-editor')]);
+            }
+
             $has_cards = (bool) array_filter(array_map([EditorJsBlocks::class, 'kept_block_html'], $blocks));
 
             if (!$has_cards) {
@@ -723,6 +729,9 @@ class EditorJsField
                 $data['editor_settings'][$name] = $value;
             }
         }
+
+        // the gallery block picks images in the WordPress Media Library: only for users whose role may upload there
+        $data['can_use_media_library'] = current_user_can('upload_files');
 
 
         $data['translations']['i18n'] = [

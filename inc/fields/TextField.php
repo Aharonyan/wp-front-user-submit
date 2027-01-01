@@ -47,7 +47,9 @@ class TextField
             if (!$settings) {
                 continue;
             }
-            if (empty($value) && !empty($settings['required'])) {
+            // "0" is a value: empty() would call it missing
+            $is_blank = !is_scalar($value) || trim((string) $value) === '';
+            if ($is_blank && !empty($settings['required'])) {
                 $message = __('Please add text field', 'front-editor');
                 if (isset($settings['required_error_text']) && !empty($settings['required_error_text'])) {
                     $message = $settings['required_error_text'];

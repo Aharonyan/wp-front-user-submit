@@ -43,19 +43,8 @@ export default (
                     restore: '/restore/',
                     load: '/load/',
                     fetch: '/fetch/',
-                    remove: (source, load, error) => {
-                        try {
-                            const response = fetch(formData.get_rest_url + '/revert', {
-                                method: "DELETE",
-                                body: source,
-                                headers: { 'X-WP-Nonce': formData.nonce },
-                            });
-                        } catch (error) {
-                            error("Error:", error);
-                        }
-                        load();
-                    },
-
+                    // no "remove": a file saved with the post only leaves the list. It stays
+                    // in the post until the form is saved, and in the Media Library after that.
                 }
             });
 

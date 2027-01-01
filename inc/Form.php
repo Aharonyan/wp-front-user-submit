@@ -513,6 +513,8 @@ class Form
             update_post_meta($post_ID, 'fe_form_settings', wp_slash(self::sanitize_form_settings(wp_unslash($_POST['settings']))));
         }
 
+        CachedPages::purge_form_pages((int) $post_ID);
+
         wp_send_json_success([
             'post_id' => $post_ID,
             'form_edit_url' => home_url(sprintf('/wp-admin/admin.php?page=fe-post-forms&action=edit&id=%s', $post_ID)),

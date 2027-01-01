@@ -28,4 +28,12 @@
         text-transform: none;
         letter-spacing: 0;
     }
+
+    // featured image upload refused (too large, wrong type): same look as the messages above
+    .thumb-error-message:not(:empty) {
+        margin: 6px 0 0;
+        color: #b91c1c;
+        font-size: 0.875em;
+        line-height: 1.4;
+    }
 }

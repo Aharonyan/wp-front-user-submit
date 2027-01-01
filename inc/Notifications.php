@@ -4,13 +4,37 @@ namespace BFE;
 
 class Notifications
 {
+    /**
+     * Posts created in this request: their emails go out once all fields are saved
+     *
+     * @var int[]
+     */
+    private static $new_posts = [];
+
     public static function init()
     {
-        add_action('bfe_ajax_after_front_editor_post_inserted', [__CLASS__, 'send_admin_notification'], 10, 2);
-
-        add_action('bfe_ajax_after_front_editor_post_inserted', [__CLASS__, 'send_submit_notification'], 10, 2);
+        add_action('bfe_ajax_after_front_editor_post_inserted', [__CLASS__, 'remember_new_post'], 10, 1);
+        // after the fields (content editors, custom fields) wrote their values, so [post_content] is filled,
+        // and before 999: the paid submission (WooIntegration::add_product_to_cart) ends the request there
+        add_action('bfe_ajax_after_front_editor_post_update_or_creation', [__CLASS__, 'send_new_post_notifications'], 990, 2);
 
         add_action('post_updated', [__CLASS__, 'init_post_notification'], 10, 3);
+    }
+
+    public static function remember_new_post($post_id)
+    {
+        self::$new_posts[] = (int) $post_id;
+    }
+
+    public static function send_new_post_notifications($post_id, $form_id)
+    {
+        if (!in_array((int) $post_id, self::$new_posts, true)) {
+            return;
+        }
+        self::$new_posts = array_diff(self::$new_posts, [(int) $post_id]);
+
+        self::send_admin_notification($post_id, $form_id);
+        self::send_submit_notification($post_id, $form_id);
     }
 
     public static function init_post_notification($post_id, $post_after, $post_before)
@@ -138,7 +162,8 @@ class Notifications
             'post_title' => $post_array['post_title'],
             'post_content' => apply_filters('the_content', $post_array['post_content']),
             'post_status' => $post_array['post_status'],
-            'post_admin_link' => (string) get_edit_post_link($post_id, 'raw'),
+            // get_edit_post_link() is empty when the sender (guest, subscriber) cannot edit the post
+            'post_admin_link' => admin_url(sprintf('post.php?post=%d&action=edit', (int) $post_id)),
             'post_link' => (string) get_permalink($post_id),
             'author_name' => (string) get_the_author_meta('user_nicename', $post_array['post_author'])
         ];

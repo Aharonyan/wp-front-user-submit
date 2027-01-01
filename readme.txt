@@ -2,9 +2,9 @@
 Contributors: aharonyan, freemius
 Tags: frontend post, guest post, submit post, user submitted posts, ai writing assistant
 Requires at least: 5.7
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 5.4.2
+Stable tag: 5.5.0
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -243,6 +243,31 @@ Yes, the plugin is translation ready. Translate it on translate.wordpress.org or
 18. User admin shortcode settings
 
 == Changelog ==
+
+= 5.5.0 =
+* [new] "First steps" panel after installation: choose whether visitors can post without an account, open the page with the form, send a test post and publish it. Guest posting switched on from this panel holds new guest posts for review and emails you about them
+* [new] A guest whose post waits for review is told that it was sent, instead of getting an edit screen that did not work
+* [new] The demo form of new installations does not require a featured image and has no empty tags field
+* [fix] Editing a post with a form that has no featured image field or no title field removed the image or the title
+* [fix] The cross on a saved file deleted it from the Media Library at once, even if you did not save the post. Now it only removes the file from the post
+* [fix] A featured image that could not be uploaded failed silently. The form now shows the reason under the field
+* [fix] A post sent while EditorJS images were still uploading was saved without them
+* [fix] Lost text: the browser asks before you leave a form with unsaved text, the form is not sent the plain browser way while its script is still loading, and an expired session or a blocked request is explained
+* [fix] Editor placeholders were saved into posts as text
+* [fix] Categories nested more than two levels deep were missing from the form
+* [fix] An empty required EditorJS field is rejected before the post is created, "0" counts as filled in required text and number fields, and an optional title can be left empty
+* [fix] The AI assistant replacing text in EditorJS removed images and files
+* [fix] Emails about a new post had no post content and, for guests and subscribers, an empty edit link
+* [fix] Values edited in the "FUS Form Data" box on the post screen were not saved
+* [fix] Forms with quotes in option labels, saved by old versions, showed the demo fields instead of yours. They are repaired once
+* [fix] Saving a form clears the pages with it from the cache of popular cache plugins. Added exclusions so that WP Rocket and LiteSpeed Cache do not delay or strip the form's scripts and styles
+* [fix] Editor menus were cut off in the Clean design and unreadable in the Minimum design on dark themes
+* [fix] A second form on the same page could not be sent
+* [fix] The delete icon in the user's post list is shown only on posts the user may delete
+* [change] The plugin no longer gives subscribers the right to upload files to the Media Library. On existing sites the administrator is asked whether to remove it or keep it. Uploading files from a device in forms works without it
+* [change] The registration form checks the email address and taken user names. A new "Spam protection" option (Settings → Login & Registration Settings) applies captcha and anti-spam plugins to it: on for new installations, off for existing ones until you switch it on. When registration is switched off in WordPress, the form is not shown
+* [change] Deleting the plugin removes its AI settings and scheduled tasks and keeps your forms, posts and pages
+* Updated Russian translation
 
 = 5.4.2 =
 * [fix] The support chat no longer loads by itself on the plugin pages in wp-admin. A "Chat with support" button in the corner opens it, and nothing is loaded from replain.cc before you click it
@@ -597,6 +622,9 @@ Yes, the plugin is translation ready. Translate it on translate.wordpress.org or
 * added loader on front form
 
 == Upgrade Notice ==
+
+= 5.5.0 =
+First steps after installation and many fixes: lost images, files and text, clearer upload errors. Subscriber upload rights and registration changed, see the changelog.
 
 = 5.4.1 =
 Files that are still uploading are no longer lost when the form is sent; no PHP session for uploads.
